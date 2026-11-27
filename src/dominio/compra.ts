@@ -1,17 +1,19 @@
 // import { constructor } from "react";
 
 export class Compra{
-    nCompra:number | null;
-    proveedor: string;
-    compra: string;
-    fechaPedido: Date;
-    fechaEntrega: Date;
-    FechaPago: Date;
-    estado: string;
+    nCompra:number | null
+    proveedor: string
+    monto:number
+    compra: string
+    fechaPedido: Date
+    fechaEntrega: Date
+    FechaPago: Date
+    estado: string
 
     constructor(
         nCompra=null,
         proveedor='',
+        monto=0,
         compra='',
         fechaPedido=new Date(),
         fechaEntrega=new Date(),
@@ -20,6 +22,7 @@ export class Compra{
     ){
         this.nCompra=nCompra
         this.proveedor=proveedor
+        this.monto=monto
         this.compra=compra
         this.fechaPedido=fechaPedido
         this.fechaEntrega=fechaEntrega

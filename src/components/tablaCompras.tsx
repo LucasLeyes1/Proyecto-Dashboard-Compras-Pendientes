@@ -19,17 +19,19 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
             <Table.Row>
               <Table.ColumnHeader>Nº Compra</Table.ColumnHeader>
               <Table.ColumnHeader>Proveedor</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="right">Monto</Table.ColumnHeader>
               <Table.ColumnHeader>Detalle</Table.ColumnHeader>
               <Table.ColumnHeader>Fecha Pedido</Table.ColumnHeader>
               <Table.ColumnHeader>Fecha Entrega</Table.ColumnHeader>
               <Table.ColumnHeader>Fecha Pago</Table.ColumnHeader>
               <Table.ColumnHeader>Estado</Table.ColumnHeader>
+              <Table.ColumnHeader>Acciones</Table.ColumnHeader>
             </Table.Row>
           </Table.Header>
           
           <Table.Body>
             {/* Iteramos sobre el estado y pasamos el objeto entero a CompraRow */}
-            {compras.map((compra) => (
+            {compras.toReversed().map((compra) => (
               <CompraRow 
                 key={compra.nCompra} 
                 compra={compra} 

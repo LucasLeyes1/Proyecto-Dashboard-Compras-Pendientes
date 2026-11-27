@@ -10,6 +10,12 @@ export default function CompraRow({ compra }: CompraRowProps) {
 <Table.Row>
       <Table.Cell>{compra.nCompra}</Table.Cell>
       <Table.Cell>{compra.proveedor}</Table.Cell>
+      <Table.Cell textAlign="right" whiteSpace="nowrap">
+        $ {Number(compra.monto ?? 0).toLocaleString('es-AR', {
+          minimumFractionDigits: 2,
+          maximumFractionDigits: 2,
+        })}
+      </Table.Cell>
       <Table.Cell>{compra.compra}</Table.Cell>
       <Table.Cell>{compra.fechaPedido.toLocaleDateString()}</Table.Cell>
       <Table.Cell>{compra.fechaEntrega.toLocaleDateString()}</Table.Cell>
