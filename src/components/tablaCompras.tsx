@@ -1,7 +1,10 @@
 import { useState } from 'react';
-import { Table, Container, Box } from '@chakra-ui/react';
+import { Table, Container, Box, Flex, Button } from '@chakra-ui/react';
 import { Compra } from '../dominio/compra';
 import CompraRow from './compraRow'; // Asegúrate de importar el componente hijo
+import nuevaCompra from './nuevaCompra'; // Asegúrate de importar el componente hijo
+import FormularioCompra from './nuevaCompra';
+
 
 interface TablaComprasProps {
   datosIniciales: Compra[];
@@ -9,10 +12,27 @@ interface TablaComprasProps {
 
 export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
   // Inicializamos el estado directo con el mock. Cero useEffect.
-  const [compras, setCompras] = useState<Compra[]>(datosIniciales);
+  const [compras, setCompras] = useState<Compra[]>(datosIniciales)
+  const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false);
+
+  // Calcula el número mayor actual y le suma 1 (si está vacía, arranca en 1)
+  const siguienteNCompra =
+    compras.length > 0
+      ? Math.max(...compras.map((c) => Number(c.nCompra))) + 1
+      : 1
+
+  const handleGuardarCompra = (nuevaCompra: Compra) => {
+    setCompras([...compras, nuevaCompra])
+    setMostrarFormulario(false)
+  }
 
   return (
     <Container maxW="container.xl" p={5}>
+      <Flex justifyContent="flex-start" mb={4}>
+        <Button colorPalette="blue" onClick={() => setMostrarFormulario(true)}>
+          Agregar Compra
+        </Button>
+      </Flex>
       <Box bg="white" shadow="sm" rounded="md" overflow="hidden" borderWidth="1px">
         <Table.Root variant="outline">
           <Table.Header>
@@ -30,8 +50,7 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
           </Table.Header>
           
           <Table.Body>
-            {/* Iteramos sobre el estado y pasamos el objeto entero a CompraRow */}
-            {compras.toReversed().map((compra) => (
+            {[...compras].reverse().map((compra) => (
               <CompraRow 
                 key={compra.nCompra} 
                 compra={compra} 
@@ -40,6 +59,14 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
           </Table.Body>
         </Table.Root>
       </Box>
+
+      {mostrarFormulario && (
+        <FormularioCompra
+          siguienteNCompra={siguienteNCompra}
+          onGuardar={handleGuardarCompra}
+          onCerrar={() => setMostrarFormulario(false)}
+        />
+      )}
     </Container>
   );
 }

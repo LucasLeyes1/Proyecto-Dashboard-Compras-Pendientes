@@ -5,9 +5,9 @@ export class Compra{
     proveedor: string
     monto:number
     compra: string
-    fechaPedido: Date
-    fechaEntrega: Date
-    FechaPago: Date
+    fechaPedido: Date | null;
+    fechaEntrega: Date | null;
+    fechaPago: Date | null;
     estado: string
 
     constructor(
@@ -17,7 +17,7 @@ export class Compra{
         compra='',
         fechaPedido=new Date(),
         fechaEntrega=new Date(),
-        FechaPago=new Date(),
+        fechaPago=new Date(),
         estado=''
     ){
         this.nCompra=nCompra
@@ -26,7 +26,7 @@ export class Compra{
         this.compra=compra
         this.fechaPedido=fechaPedido
         this.fechaEntrega=fechaEntrega
-        this.FechaPago=FechaPago
+        this.fechaPago=fechaPago
         this.estado=estado
     }
 
