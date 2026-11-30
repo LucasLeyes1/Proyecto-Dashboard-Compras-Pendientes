@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import { Table, Container, Box, Flex, Button } from '@chakra-ui/react'
+import { Table, Container, Box, Flex, Button, Heading } from '@chakra-ui/react'
 import { Compra } from '../dominio/compra'
 import CompraRow from './compraRow' // Asegúrate de importar el componente hijo
 import FormularioCompra from './nuevaCompra'
@@ -38,6 +38,10 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
 
   return (
     <Container maxW="container.xl" p={5}>
+      <Heading size="lg" mb={4}>
+        Compras
+      </Heading>
+
       <Flex justifyContent="flex-start" mb={4} alignItems="center" gap={4} >
         
         <Button colorPalette="blue" onClick={() => setMostrarFormulario(true)}>
