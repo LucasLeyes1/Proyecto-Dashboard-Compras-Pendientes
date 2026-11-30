@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState } from 'react'
 import {
   Button,
   Dialog,
@@ -8,8 +8,10 @@ import {
   Portal,
   Stack,
   HStack,
-} from '@chakra-ui/react';
-import { Compra } from '../dominio/compra';
+} from '@chakra-ui/react'
+import { Compra, TipoCompra } from '../dominio/compra'
+
+const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos', null];
 
 const ESTADOS_OPCIONES = [
   'Pendiente',
@@ -44,9 +46,10 @@ export default function FormularioCompra({
   onGuardar,
   onCerrar,
 }: FormularioCompraProps) {
+  const [tipo, setTipo] = useState<TipoCompra>('Mercadería');
   const fechaHoy = obtenerFechaHoy();
 
-    const [nCompra, setNCompra] = useState<string>(String(siguienteNCompra));
+  const [nCompra, setNCompra] = useState<string>(String(siguienteNCompra));
   const [proveedor, setProveedor] = useState<string>('');
   const [monto, setMonto] = useState<string>('');
   const [detalle, setDetalle] = useState<string>('');
@@ -61,6 +64,7 @@ export default function FormularioCompra({
     const nuevaCompra: Compra = {
       nCompra: Number(nCompra),
       proveedor: proveedor.trim(),
+      tipo,
       monto: Number(monto) || 0,
       compra: detalle.trim(),
       fechaPedido: textoAFechaLocal(fechaPedido),
@@ -117,9 +121,26 @@ export default function FormularioCompra({
                   <Input
                     placeholder="Nombre del proveedor"
                     value={proveedor}
-                    onChange={(e) => setProveedor(e.target.value)}
+                    onChange={(e) => setProveedor(e.target.value.toUpperCase())}
                   />
                 </Field.Root>
+
+                <Field.Root required>
+                  <Field.Label>Tipo</Field.Label>
+                    <NativeSelect.Root>
+                      <NativeSelect.Field
+                        value={tipo}
+                        onChange={(e) => setTipo(e.target.value as TipoCompra)}
+                      >
+                        {TIPOS_COMPRA.map((opcion) => (
+                          <option key={opcion} value={opcion}>
+                            {opcion}
+                          </option>
+                        ))}
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
+                    </NativeSelect.Root>
+                  </Field.Root>
 
                 <Field.Root required>
                   <Field.Label>Detalle</Field.Label>

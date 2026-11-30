@@ -1,15 +1,17 @@
-import { Table } from '@chakra-ui/react'
+import { Badge,Table } from '@chakra-ui/react'
 import { Compra } from '../dominio/compra'
 import EstadoSelect from './estadoSelect'
 import FechaInput from './fechaInput'
-import Botones from './botones'
+import AccionesCompra from './botones'
 import { CambioObserver } from '../dominio/cambioObserver'
 import { useState } from 'react'
+import CeldaEditable from './celdaEditable'
 interface CompraRowProps {
-  compra: Compra;
+  compra: Compra
+  onEliminar: (nCompra: number) => void
 }
 
-export default function CompraRow({ compra }: CompraRowProps) {
+export default function CompraRow({ compra, onEliminar }: CompraRowProps) {
   const [borrador, setBorrador] = useState<Compra>(compra);
   const [hayCambios, setHayCambios] = useState<boolean>(false);
 
@@ -34,14 +36,45 @@ export default function CompraRow({ compra }: CompraRowProps) {
   return (
 <Table.Row>
       <Table.Cell fontWeight="bold"># {compra.nCompra}</Table.Cell>
-      <Table.Cell>{compra.proveedor}</Table.Cell>
-      <Table.Cell textAlign="right" whiteSpace="nowrap">
-        $ {Number(compra.monto ?? 0).toLocaleString('es-AR', {
-          minimumFractionDigits: 2,
-          maximumFractionDigits: 2,
-        })}
+      <Table.Cell><CeldaEditable
+          valorInicial={borrador.proveedor}
+          onConfirmar={(nuevoValor) =>
+            registrarCambio('proveedor', nuevoValor.trim())
+          }
+        />
       </Table.Cell>
-      <Table.Cell>{compra.compra}</Table.Cell>
+      <Table.Cell>
+          <Badge
+            colorPalette={compra.tipo === 'Mercadería' ? 'purple' : 'orange'}
+            variant="subtle"
+            >
+            {compra.tipo}
+          </Badge>
+      </Table.Cell>
+      <Table.Cell textAlign="right" whiteSpace="nowrap">
+        <CeldaEditable
+          valorInicial={borrador.monto ?? 0}
+          tipo="number"
+          textAlign="right"
+          formatear={(val) =>
+            `$ ${Number(val || 0).toLocaleString('es-AR', {
+              minimumFractionDigits: 2,
+              maximumFractionDigits: 2,
+            })}`
+          }
+          onConfirmar={(nuevoValor) =>
+            registrarCambio('monto', Number(nuevoValor) || 0)
+          }
+        />
+      </Table.Cell>
+      <Table.Cell><CeldaEditable
+          valorInicial={borrador.compra}
+          maxW="180px"
+          multilinea
+          onConfirmar={(nuevoValor) =>
+          registrarCambio('compra', nuevoValor.trim())}
+        />
+      </Table.Cell>
       <Table.Cell><FechaInput fechaInicial={compra.fechaPedido}
             onCambiarFecha={(nuevaFecha) =>
             registrarCambio('fechaPedido', nuevaFecha)
@@ -62,7 +95,14 @@ export default function CompraRow({ compra }: CompraRowProps) {
             }
           }}/>
       </Table.Cell>
-      <Table.Cell><Botones puedeActualizar={hayCambios}/></Table.Cell>
+      <Table.Cell>
+        <AccionesCompra
+          puedeActualizar={hayCambios}
+          nCompra={compra.nCompra}
+          proveedor={compra.proveedor}
+          onEliminar={() => onEliminar(compra.nCompra)}
+        />
+      </Table.Cell>
     </Table.Row>
   );
 }

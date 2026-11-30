@@ -2,12 +2,11 @@ import { useState } from 'react'
 import { Table, Container, Box, Flex, Button } from '@chakra-ui/react'
 import { Compra } from '../dominio/compra'
 import CompraRow from './compraRow' // Asegúrate de importar el componente hijo
-import nuevaCompra from './nuevaCompra' // Asegúrate de importar el componente hijo
 import FormularioCompra from './nuevaCompra'
 import FiltroEstado from './filtroEstado'
 
 interface TablaComprasProps {
-  datosIniciales: Compra[];
+  datosIniciales: Compra[]
 }
 
 export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
@@ -15,6 +14,12 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
   const [compras, setCompras] = useState<Compra[]>(datosIniciales)
   const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
   const [filtroEstado, setFiltroEstado] = useState<string>('')
+
+  const handleEliminarCompra = (nCompra: number) => {
+  setCompras((prev) =>
+    prev.filter((c) => Number(c.nCompra) !== Number(nCompra))
+  )
+  }
 
   // Calcula el número mayor actual y le suma 1 (si está vacía, arranca en 1)
   const siguienteNCompra =
@@ -45,12 +50,25 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
         />
       </Flex>
       <Box bg="white" shadow="sm" rounded="md" overflow="hidden" borderWidth="1px">
-        <Table.Root variant="outline">
+        <Table.Root
+          size="sm"
+          variant="outline"
+          css={{
+            '& th, & td': {
+              paddingInline: '8px',
+              paddingBlock: '6px',
+            },
+            '& th': {
+              whiteSpace: 'nowrap',
+            },
+          }}
+        >
           <Table.Header>
             <Table.Row>
               <Table.ColumnHeader >Nº Compra</Table.ColumnHeader>
               <Table.ColumnHeader>Proveedor</Table.ColumnHeader>
-              <Table.ColumnHeader textAlign="right">Monto</Table.ColumnHeader>
+              <Table.ColumnHeader>Tipo</Table.ColumnHeader>
+              <Table.ColumnHeader>Monto</Table.ColumnHeader>
               <Table.ColumnHeader>Detalle</Table.ColumnHeader>
               <Table.ColumnHeader>Fecha Pedido</Table.ColumnHeader>
               <Table.ColumnHeader>Fecha Entrega</Table.ColumnHeader>
@@ -62,7 +80,11 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
           
           <Table.Body>
             {[...comprasFiltradas].reverse().map((compra) => (
-              <CompraRow key={compra.nCompra} compra={compra} />
+              <CompraRow
+                key={compra.nCompra}
+                compra={compra}
+                onEliminar={handleEliminarCompra}
+              />
             ))}
           </Table.Body>
         </Table.Root>
@@ -78,3 +100,4 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
     </Container>
   );
 }
+
