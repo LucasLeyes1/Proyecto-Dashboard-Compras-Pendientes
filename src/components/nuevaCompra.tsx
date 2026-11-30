@@ -9,7 +9,8 @@ import {
   Stack,
   HStack,
 } from '@chakra-ui/react'
-import { Compra, TipoCompra } from '../dominio/compra'
+import { Compra, METODOS_PAGO, MetodoPago, TipoCompra } from '../dominio/compra'
+import MetodoPagoSelect from './metodoPagoSelect'
 
 const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos', null];
 
@@ -46,8 +47,9 @@ export default function FormularioCompra({
   onGuardar,
   onCerrar,
 }: FormularioCompraProps) {
-  const [tipo, setTipo] = useState<TipoCompra>('Mercadería');
-  const fechaHoy = obtenerFechaHoy();
+  const [tipo, setTipo] = useState<TipoCompra>('Mercadería')
+  const fechaHoy = obtenerFechaHoy()
+  const [metodoPago, setMetodoPago] = useState<MetodoPago>(METODOS_PAGO[0])
 
   const [nCompra, setNCompra] = useState<string>(String(siguienteNCompra));
   const [proveedor, setProveedor] = useState<string>('');
@@ -66,6 +68,7 @@ export default function FormularioCompra({
       proveedor: proveedor.trim(),
       tipo,
       monto: Number(monto) || 0,
+      metodoPago,
       compra: detalle.trim(),
       fechaPedido: textoAFechaLocal(fechaPedido),
       fechaEntrega: textoAFechaLocal(fechaEntrega),
@@ -123,6 +126,16 @@ export default function FormularioCompra({
                     value={proveedor}
                     onChange={(e) => setProveedor(e.target.value.toUpperCase())}
                   />
+                </Field.Root>
+
+                <Field.Root required>
+                  <Field.Label>Método de pago</Field.Label>
+                    <MetodoPagoSelect
+                      metodoActual={metodoPago}
+                      onCambiarMetodo={setMetodoPago}
+                      size="md"
+                      width="full"
+                    />
                 </Field.Root>
 
                 <Field.Root required>

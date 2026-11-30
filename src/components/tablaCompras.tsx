@@ -37,7 +37,7 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
     : compras;
 
   return (
-    <Container maxW="container.xl" p={5}>
+    <Container maxW="container.xl" p={2}>
       <Heading size="lg" mb={4}>
         Compras
       </Heading>
@@ -69,7 +69,7 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
         >
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader >Nº Compra</Table.ColumnHeader>
+              <Table.ColumnHeader >Nº OC</Table.ColumnHeader>
               <Table.ColumnHeader>Proveedor</Table.ColumnHeader>
               <Table.ColumnHeader>Tipo</Table.ColumnHeader>
               <Table.ColumnHeader>Monto</Table.ColumnHeader>

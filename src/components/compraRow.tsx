@@ -1,4 +1,4 @@
-import { Badge,Table } from '@chakra-ui/react'
+import { Badge,Table, VStack} from '@chakra-ui/react'
 import { Compra } from '../dominio/compra'
 import EstadoSelect from './estadoSelect'
 import FechaInput from './fechaInput'
@@ -6,6 +6,8 @@ import AccionesCompra from './botones'
 import { CambioObserver } from '../dominio/cambioObserver'
 import { useState } from 'react'
 import CeldaEditable from './celdaEditable'
+import MetodoPagoSelect from './metodoPagoSelect'
+
 interface CompraRowProps {
   compra: Compra
   onEliminar: (nCompra: number) => void
@@ -51,22 +53,32 @@ export default function CompraRow({ compra, onEliminar }: CompraRowProps) {
             {compra.tipo}
           </Badge>
       </Table.Cell>
-      <Table.Cell textAlign="right" whiteSpace="nowrap">
-        <CeldaEditable
-          valorInicial={borrador.monto ?? 0}
-          tipo="number"
-          textAlign="right"
-          formatear={(val) =>
+      <Table.Cell>
+        <VStack alignItems="flex-end" gap={1} >
+          <CeldaEditable 
+            valorInicial={borrador.monto ?? 0}
+            tipo="number"
+            
+            textAlign="right"
+            formatear={(val) =>
             `$ ${Number(val || 0).toLocaleString('es-AR', {
               minimumFractionDigits: 2,
               maximumFractionDigits: 2,
             })}`
-          }
-          onConfirmar={(nuevoValor) =>
-            registrarCambio('monto', Number(nuevoValor) || 0)
-          }
-        />
-      </Table.Cell>
+            }
+            onConfirmar={(nuevoValor) =>
+        registrarCambio('monto', Number(nuevoValor) || 0)
+      }
+    />
+
+    <MetodoPagoSelect
+      metodoActual={borrador.metodoPago}
+      onCambiarMetodo={(nuevoMetodo) =>
+        registrarCambio('metodoPago', nuevoMetodo)
+      }
+    />
+  </VStack>
+</Table.Cell>
       <Table.Cell><CeldaEditable
           valorInicial={borrador.compra}
           maxW="180px"
