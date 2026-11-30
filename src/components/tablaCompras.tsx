@@ -1,10 +1,10 @@
-import { useState } from 'react';
-import { Table, Container, Box, Flex, Button } from '@chakra-ui/react';
-import { Compra } from '../dominio/compra';
-import CompraRow from './compraRow'; // Asegúrate de importar el componente hijo
-import nuevaCompra from './nuevaCompra'; // Asegúrate de importar el componente hijo
-import FormularioCompra from './nuevaCompra';
-
+import { useState } from 'react'
+import { Table, Container, Box, Flex, Button } from '@chakra-ui/react'
+import { Compra } from '../dominio/compra'
+import CompraRow from './compraRow' // Asegúrate de importar el componente hijo
+import nuevaCompra from './nuevaCompra' // Asegúrate de importar el componente hijo
+import FormularioCompra from './nuevaCompra'
+import FiltroEstado from './filtroEstado'
 
 interface TablaComprasProps {
   datosIniciales: Compra[];
@@ -13,7 +13,8 @@ interface TablaComprasProps {
 export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
   // Inicializamos el estado directo con el mock. Cero useEffect.
   const [compras, setCompras] = useState<Compra[]>(datosIniciales)
-  const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false);
+  const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
+  const [filtroEstado, setFiltroEstado] = useState<string>('')
 
   // Calcula el número mayor actual y le suma 1 (si está vacía, arranca en 1)
   const siguienteNCompra =
@@ -26,18 +27,28 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
     setMostrarFormulario(false)
   }
 
+  const comprasFiltradas = filtroEstado
+    ? compras.filter((compra) => compra.estado === filtroEstado)
+    : compras;
+
   return (
     <Container maxW="container.xl" p={5}>
-      <Flex justifyContent="flex-start" mb={4}>
+      <Flex justifyContent="flex-start" mb={4} alignItems="center" gap={4} >
+        
         <Button colorPalette="blue" onClick={() => setMostrarFormulario(true)}>
           Agregar Compra
         </Button>
+
+        <FiltroEstado
+          estadoSeleccionado={filtroEstado}
+          onCambiarFiltro={setFiltroEstado}
+        />
       </Flex>
       <Box bg="white" shadow="sm" rounded="md" overflow="hidden" borderWidth="1px">
         <Table.Root variant="outline">
           <Table.Header>
             <Table.Row>
-              <Table.ColumnHeader>Nº Compra</Table.ColumnHeader>
+              <Table.ColumnHeader >Nº Compra</Table.ColumnHeader>
               <Table.ColumnHeader>Proveedor</Table.ColumnHeader>
               <Table.ColumnHeader textAlign="right">Monto</Table.ColumnHeader>
               <Table.ColumnHeader>Detalle</Table.ColumnHeader>
@@ -50,11 +61,8 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
           </Table.Header>
           
           <Table.Body>
-            {[...compras].reverse().map((compra) => (
-              <CompraRow 
-                key={compra.nCompra} 
-                compra={compra} 
-              />
+            {[...comprasFiltradas].reverse().map((compra) => (
+              <CompraRow key={compra.nCompra} compra={compra} />
             ))}
           </Table.Body>
         </Table.Root>

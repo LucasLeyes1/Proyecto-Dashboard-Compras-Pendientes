@@ -1,13 +1,6 @@
 import { useState } from 'react';
 import { NativeSelect } from '@chakra-ui/react';
-
-const ESTADOS_OPCIONES = [
-  'Pendiente',
-  'En proceso',
-  'Entregado',
-  'Pagado',
-  'Cancelado',
-];
+import { ESTADOS_OPCIONES } from '../dominio/estadoOpciones';
 
 interface EstadoSelectProps {
   estadoActual: string;
