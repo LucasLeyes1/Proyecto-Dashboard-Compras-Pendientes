@@ -1,7 +1,9 @@
-import { Container, Heading } from '@chakra-ui/react'
+import { Container,Flex, Heading } from '@chakra-ui/react'
 import { SimpleGrid, Box, Text } from '@chakra-ui/react'
 import { comprasMock } from '../mock/datosCompraMock'
 import { Compra } from '../dominio/compra'
+import TablaComprasAtrasadas from './tablaComprasAtrasadas'
+import GraficoGastosMensuales from './graficoGastosMensuales'
 
 const ESTADOS_FINALIZADOS = ['TERMINADA', 'CANCELADA'];
 
@@ -58,6 +60,11 @@ export default function DashBoard() {
       </Heading>
 
       <FilaEstadisticas datos={estadisticas} />
+
+      <Flex wrap="wrap" gap={4} alignItems="stretch">
+        <TablaComprasAtrasadas compras={comprasMock} />
+        <GraficoGastosMensuales compras={comprasMock} />
+      </Flex>
     </Container>
   )
 }
