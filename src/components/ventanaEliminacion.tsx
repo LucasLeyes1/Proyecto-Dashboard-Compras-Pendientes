@@ -1,10 +1,10 @@
 import { Button, Dialog, Portal, Text } from '@chakra-ui/react';
 
 interface ConfirmarEliminacionDialogProps {
-  nCompra: number;
-  proveedor: string;
-  onConfirmar: () => void;
-  onCancelar: () => void;
+  nCompra: number | null
+  proveedor: string
+  onConfirmar: () => void
+  onCancelar: () => void
 }
 
 export default function ConfirmarEliminacionDialog({
@@ -17,7 +17,7 @@ export default function ConfirmarEliminacionDialog({
     <Dialog.Root
       open={true}
       onOpenChange={(e) => {
-        if (!e.open) onCancelar();
+        if (!e.open) onCancelar()
       }}
       placement="center"
     >

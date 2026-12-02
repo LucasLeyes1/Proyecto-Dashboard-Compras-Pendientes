@@ -15,10 +15,9 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
   const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
   const [filtroEstado, setFiltroEstado] = useState<string>('')
 
-  const handleEliminarCompra = (nCompra: number) => {
-  setCompras((prev) =>
-    prev.filter((c) => Number(c.nCompra) !== Number(nCompra))
-  )
+  const handleEliminarCompra = (nCompra: number | null) => {
+    if (nCompra === null) return;
+      setCompras((prev) => prev.filter((c) => c.nCompra !== nCompra))
   }
 
   // Calcula el número mayor actual y le suma 1 (si está vacía, arranca en 1)
@@ -35,6 +34,16 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
   const comprasFiltradas = filtroEstado
     ? compras.filter((compra) => compra.estado === filtroEstado)
     : compras;
+
+  const handleActualizarCompra = (compraActualizada: Compra) => {
+    setCompras((prev) =>
+      prev.map((c) =>
+        Number(c.nCompra) === Number(compraActualizada.nCompra)
+          ? compraActualizada
+          : c
+        )
+    )
+  }
 
   return (
     <Container maxW="container.xl" p={2}>
@@ -87,6 +96,7 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
               <CompraRow
                 key={compra.nCompra}
                 compra={compra}
+                onActualizar={handleActualizarCompra}
                 onEliminar={handleEliminarCompra}
               />
             ))}

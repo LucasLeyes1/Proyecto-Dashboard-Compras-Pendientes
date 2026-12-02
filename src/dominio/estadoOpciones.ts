@@ -1,7 +1,7 @@
 export const ESTADOS_OPCIONES = [
-  'Pendiente',
-  'En proceso',
-  'Entregado',
-  'Pagado',
-  'Cancelado',
-]
+  'PEDIDO',
+  'PAGADO SIN ENTREGAR',
+  'ENTREGADO SIN PAGAR',
+  'TERMINADA',
+  'CANCELADA',
+] 

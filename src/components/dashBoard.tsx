@@ -1,13 +1,54 @@
 import { Container, Heading } from '@chakra-ui/react'
 import { SimpleGrid, Box, Text } from '@chakra-ui/react'
+import { comprasMock } from '../mock/datosCompraMock'
+import { Compra } from '../dominio/compra'
+
+const ESTADOS_FINALIZADOS = ['TERMINADA', 'CANCELADA'];
+
+const formatearMoneda = (valor: number): string =>
+  `$ ${valor.toLocaleString('es-AR', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })}`
+
+const filtrarComprasDelAnio = (compras: Compra[], anio: number): Compra[] =>
+  compras.filter((c) => {
+    if (!c.fechaPedido) return false
+    const fecha =
+      c.fechaPedido instanceof Date ? c.fechaPedido : new Date(c.fechaPedido)
+    return fecha.getFullYear() === anio
+  });
+
+const sumarMontos = (compras: Compra[]): number =>
+  compras.reduce((acc, c) => acc + Number(c.monto || 0), 0)
+
+const contarComprasEnProceso = (compras: Compra[]): number =>
+  compras.filter(
+    (c) => !ESTADOS_FINALIZADOS.includes(c.estado.trim().toUpperCase())
+  ).length
 
 export default function DashBoard() {
-  const estadisticasPlaceholder: DatosEstadisticasInicio = {
-    cantidadComprasAnio: 0,
-    totalGastado: '$ 0,00',
-    comprasEnProceso: 0,
-    tareasCompletadasAnio: 0,
-    tareasPendientes: 0,
+  const anioActual = new Date().getFullYear();
+  const comprasDelAnio = filtrarComprasDelAnio(comprasMock, anioActual);
+
+  const cantidadComprasAnio = comprasDelAnio.length;
+  const totalGastado = sumarMontos(comprasDelAnio)
+  const totalMercaderia = sumarMontos(
+    comprasDelAnio.filter((c) => c.tipo === 'Mercadería')
+  )
+
+  const totalInsumos = sumarMontos(
+    comprasDelAnio.filter((c) => c.tipo === 'Insumos')
+  )
+
+  const comprasEnProceso = contarComprasEnProceso(comprasMock)
+
+  const estadisticas: DatosEstadisticasInicio = {
+    cantidadComprasAnio,
+    totalGastado: formatearMoneda(totalGastado),
+    totalMercaderia: formatearMoneda(totalMercaderia),
+    totalInsumos: formatearMoneda(totalInsumos),
+    comprasEnProceso
   }
 
   return (
@@ -16,18 +57,17 @@ export default function DashBoard() {
         DashBoard
       </Heading>
 
-      <FilaEstadisticas datos={estadisticasPlaceholder} />
+      <FilaEstadisticas datos={estadisticas} />
     </Container>
   )
 }
 
-
 export interface DatosEstadisticasInicio {
-  cantidadComprasAnio: number;
-  totalGastado: string;
-  comprasEnProceso: number;
-  tareasCompletadasAnio: number;
-  tareasPendientes: number;
+  cantidadComprasAnio: number
+  totalGastado: string
+  comprasEnProceso: number
+  totalMercaderia: string
+  totalInsumos: string
 }
 
 interface FilaEstadisticasProps {
@@ -46,21 +86,20 @@ export  function FilaEstadisticas({ datos }: FilaEstadisticasProps) {
         valor={datos.totalGastado}
       />
       <TarjetaEstadistica
+        titulo="Total gastado en Mercadería"
+        valor={datos.totalMercaderia}
+      />
+      <TarjetaEstadistica
+        titulo="Total gastado en Insumos"
+        valor={datos.totalInsumos}
+      />
+      <TarjetaEstadistica
         titulo="Compras en proceso"
         valor={datos.comprasEnProceso}
       />
-      <TarjetaEstadistica
-        titulo="Tareas completadas este año"
-        valor={datos.tareasCompletadasAnio}
-      />
-      <TarjetaEstadistica
-        titulo="Tareas pendientes"
-        valor={datos.tareasPendientes}
-      />
     </SimpleGrid>
-  );
+  )
 }
-
 
 
 interface TarjetaEstadisticaProps {

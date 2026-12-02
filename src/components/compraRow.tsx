@@ -10,10 +10,11 @@ import MetodoPagoSelect from './metodoPagoSelect'
 
 interface CompraRowProps {
   compra: Compra
-  onEliminar: (nCompra: number) => void
+  onActualizar: (compraActualizada: Compra) => void
+  onEliminar: (nCompra: number | null) => void
 }
 
-export default function CompraRow({ compra, onEliminar }: CompraRowProps) {
+export default function CompraRow({ compra, onEliminar, onActualizar}: CompraRowProps) {
   const [borrador, setBorrador] = useState<Compra>(compra);
   const [hayCambios, setHayCambios] = useState<boolean>(false);
 
@@ -31,9 +32,10 @@ export default function CompraRow({ compra, onEliminar }: CompraRowProps) {
     setBorrador((prev) => ({ ...prev, [campo]: valor }));
     observer.notificar();
   }
-
-
-
+  const handleActualizar = () => {
+    onActualizar(borrador);
+    setHayCambios(false);
+  }
 
   return (
 <Table.Row>
@@ -112,6 +114,7 @@ export default function CompraRow({ compra, onEliminar }: CompraRowProps) {
           puedeActualizar={hayCambios}
           nCompra={compra.nCompra}
           proveedor={compra.proveedor}
+          onActualizar={handleActualizar}
           onEliminar={() => onEliminar(compra.nCompra)}
         />
       </Table.Cell>

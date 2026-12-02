@@ -2,8 +2,8 @@ import { useState } from 'react'
 import { Input } from '@chakra-ui/react'
 
 interface FechaInputProps {
-  fechaInicial: Date;
-  onCambiarFecha?: (nuevaFecha: Date) => void;
+  fechaInicial: Date  | null 
+  onCambiarFecha?: (nuevaFecha: Date) => void
 }
 
 // Convierte un Date a "YYYY-MM-DD" respetando la hora local

@@ -2,11 +2,11 @@ import { Button, HStack, IconButton } from '@chakra-ui/react';
 import{useState} from 'react'
 import ConfirmarEliminacionDialog from './ventanaEliminacion';
 interface AccionesCompraProps {
-  puedeActualizar: boolean;
-  nCompra: number;
-  proveedor: string;
-  onActualizar?: () => void;
-  onEliminar: () => void;
+  puedeActualizar: boolean
+  nCompra: number | null
+  proveedor: string
+  onActualizar?: () => void
+  onEliminar: () => void
 }
 
 export default function AccionesCompra({
