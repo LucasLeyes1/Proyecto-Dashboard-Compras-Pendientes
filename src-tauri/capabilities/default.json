@@ -5,6 +5,11 @@
   "windows": ["main"],
   "permissions": [
     "core:default",
-    "opener:default"
+    {
+      "identifier": "fs:allow-mkdir",
+      "allow": [
+        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS\\**" }
+      ]
+    }
   ]
 }

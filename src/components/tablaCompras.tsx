@@ -4,6 +4,7 @@ import { Compra } from '../dominio/compra'
 import CompraRow from './compraRow' // Asegúrate de importar el componente hijo
 import FormularioCompra from './nuevaCompra'
 import FiltroEstado from './filtroEstado'
+import { crearCarpetaCompra } from '../services/carpetasService'
 
 interface TablaComprasProps {
   datosIniciales: Compra[]
@@ -26,9 +27,15 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
       ? Math.max(...compras.map((c) => Number(c.nCompra))) + 1
       : 1
 
-  const handleGuardarCompra = (nuevaCompra: Compra) => {
-    setCompras([...compras, nuevaCompra])
+  const handleAgregarCompra = async (nuevaCompra: Compra) => {
+    setCompras((prev) => [...prev, nuevaCompra])
     setMostrarFormulario(false)
+
+    try {
+      await crearCarpetaCompra(nuevaCompra.nCompra, nuevaCompra.proveedor)
+    } catch (error) {
+      console.error('Error al crear la carpeta de la orden de compra:', error)
+    }
   }
 
   const comprasFiltradas = filtroEstado
@@ -107,7 +114,7 @@ export default function TablaCompras({ datosIniciales }: TablaComprasProps) {
       {mostrarFormulario && (
         <FormularioCompra
           siguienteNCompra={siguienteNCompra}
-          onGuardar={handleGuardarCompra}
+          onGuardar={handleAgregarCompra}
           onCerrar={() => setMostrarFormulario(false)}
         />
       )}
