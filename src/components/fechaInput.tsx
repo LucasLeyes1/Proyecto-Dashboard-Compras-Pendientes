@@ -7,12 +7,28 @@ interface FechaInputProps {
 }
 
 // Convierte un Date a "YYYY-MM-DD" respetando la hora local
-function formatearFechaParaInput(fecha: Date | null | undefined): string {
+const formatearFechaParaInput = (
+  fecha: Date | string | null | undefined
+): string => {
   if (!fecha) return ''
-  const anio = fecha.getFullYear()
-  const mes = String(fecha.getMonth() + 1).padStart(2, '0')
-  const dia = String(fecha.getDate()).padStart(2, '0')
-  return `${anio}-${mes}-${dia}`
+
+  if (typeof fecha === 'string') {
+    if (/^\d{4}-\d{2}-\d{2}/.test(fecha)) {
+      return fecha.slice(0, 10)
+    }
+    const fechaParseada = new Date(fecha)
+    if (Number.isNaN(fechaParseada.getTime())) return ''
+    return fechaParseada.toISOString().slice(0, 10)
+  }
+
+  if (fecha instanceof Date && !Number.isNaN(fecha.getTime())) {
+    const anio = fecha.getFullYear()
+    const mes = String(fecha.getMonth() + 1).padStart(2, '0')
+    const dia = String(fecha.getDate()).padStart(2, '0')
+    return `${anio}-${mes}-${dia}`
+  }
+
+  return ''
 }
 
 export default function FechaInput({

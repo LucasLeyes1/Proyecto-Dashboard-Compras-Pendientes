@@ -1,6 +1,7 @@
-import { Button, HStack, IconButton } from '@chakra-ui/react';
+import { Button, HStack, IconButton } from '@chakra-ui/react'
 import{useState} from 'react'
-import ConfirmarEliminacionDialog from './ventanaEliminacion';
+import ConfirmarEliminacionDialog from './ventanaEliminacion'
+import { abrirCarpetaCompra } from '../services/carpetasService'
 interface AccionesCompraProps {
   puedeActualizar: boolean
   nCompra: number | null
@@ -23,6 +24,15 @@ export default function AccionesCompra({
     onEliminar() // <-- Esta línea es la que dispara el borrado en TablaCompras
   }
 
+  const handleAbrirCarpeta = async () => {
+    try {
+      await abrirCarpetaCompra(nCompra, proveedor)
+    } catch (error) {
+      console.error('Error al abrir la carpeta de la compra:', error)
+      alert(`No se pudo abrir la carpeta (verificá que exista): ${String(error)}`)
+    }
+  }
+
   return (
     <>
       <HStack gap={1.5} alignItems="center">
@@ -41,6 +51,7 @@ export default function AccionesCompra({
           colorPalette="gray"
           aria-label="Abrir carpeta"
           title="Abrir carpeta"
+          onClick={handleAbrirCarpeta}
         >
           <svg
             width="14"

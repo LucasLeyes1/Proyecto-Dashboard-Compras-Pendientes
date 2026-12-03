@@ -7,83 +7,79 @@ import {
   NativeSelect,
   Portal,
   Stack,
-  HStack,
+  HStack
 } from '@chakra-ui/react'
-import { Compra, METODOS_PAGO, MetodoPago, TipoCompra } from '../dominio/compra'
+import { Compra, TipoCompra, METODOS_PAGO } from '../dominio/compra'
 import MetodoPagoSelect from './metodoPagoSelect'
 
-const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos', null];
+const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos']
 
 const ESTADOS_OPCIONES = [
   'Pendiente',
-  'En proceso',
-  'Entregado',
-  'Pagado',
-  'Cancelado',
-];
-
-function obtenerFechaHoy(): string {
-  const hoy = new Date();
-  const anio = hoy.getFullYear();
-  const mes = String(hoy.getMonth() + 1).padStart(2, '0');
-  const dia = String(hoy.getDate()).padStart(2, '0');
-  return `${anio}-${mes}-${dia}`;
-}
-
-function textoAFechaLocal(valor: string): Date | null {
-  if (!valor) return null;
-  const [anio, mes, dia] = valor.split('-').map(Number);
-  return new Date(anio, mes - 1, dia);
-}
+  'Pedido',
+  'Pagado sin Entregar',
+  'Entregado sin Pagar',
+  'Finalizada',
+  'Cancelada'
+]
 
 interface FormularioCompraProps {
-  siguienteNCompra: number;
-  onGuardar: (nuevaCompra: Compra) => void;
-  onCerrar: () => void;
+  siguienteNCompra: number
+  onGuardar: (nuevaCompra: Compra) => Promise<void> | void
+  onCerrar: () => void
 }
 
 export default function FormularioCompra({
   siguienteNCompra,
   onGuardar,
-  onCerrar,
+  onCerrar
 }: FormularioCompraProps) {
   const [tipo, setTipo] = useState<TipoCompra>('Mercadería')
-  const fechaHoy = obtenerFechaHoy()
-  const [metodoPago, setMetodoPago] = useState<MetodoPago>(METODOS_PAGO[0])
+  const [metodoPago, setMetodoPago] = useState<string>(
+    METODOS_PAGO[0] ?? 'Transferencia'
+  )
 
-  const [nCompra, setNCompra] = useState<string>(String(siguienteNCompra));
-  const [proveedor, setProveedor] = useState<string>('');
-  const [monto, setMonto] = useState<string>('');
-  const [detalle, setDetalle] = useState<string>('');
-  const [fechaPedido, setFechaPedido] = useState<string>('');
-  const [fechaEntrega, setFechaEntrega] = useState<string>('');
-  const [fechaPago, setFechaPago] = useState<string>('');
-  const [estado, setEstado] = useState<string>('Pendiente');
+  const [nCompra, setNCompra] = useState<string>(String(siguienteNCompra))
+  const [proveedor, setProveedor] = useState<string>('')
+  const [monto, setMonto] = useState<string>('')
+  const [detalle, setDetalle] = useState<string>('')
+  const [fechaPedido, setFechaPedido] = useState<string>('')
+  const [fechaEntrega, setFechaEntrega] = useState<string>('')
+  const [fechaPago, setFechaPago] = useState<string>('')
+  const [estado, setEstado] = useState<string>('Pendiente')
+  const [guardando, setGuardando] = useState<boolean>(false)
 
-  const handleSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleSubmit = async (e: React.FormEvent) => {
+    e.preventDefault()
+    if (guardando) return
 
     const nuevaCompra: Compra = {
-      nCompra: Number(nCompra),
-      proveedor: proveedor.trim(),
+      id: '',
+      nCompra: nCompra.trim() === '' ? null : Number(nCompra),
+      proveedor: proveedor.toUpperCase().trim(),
       tipo,
-      monto: Number(monto) || 0,
-      metodoPago,
-      compra: detalle.trim(),
-      fechaPedido: textoAFechaLocal(fechaPedido),
-      fechaEntrega: textoAFechaLocal(fechaEntrega),
-      fechaPago: textoAFechaLocal(fechaPago),
-      estado,
-    };
+      monto: monto.trim() === '' ? 0 : Number(monto),
+      formaPago: metodoPago,
+      detalle: detalle.trim(),
+      fechaPedido,
+      fechaEntrega,
+      fechaPago,
+      estado
+    }
 
-    onGuardar(nuevaCompra);
-  };
+    setGuardando(true)
+    try {
+      await onGuardar(nuevaCompra)
+    } finally {
+      setGuardando(false)
+    }
+  }
 
   return (
     <Dialog.Root
       open={true}
       onOpenChange={(e) => {
-        if (!e.open) onCerrar();
+        if (!e.open && !guardando) onCerrar()
       }}
       placement="center"
     >
@@ -107,7 +103,7 @@ export default function FormularioCompra({
                     />
                   </Field.Root>
 
-                  <Field.Root >
+                  <Field.Root>
                     <Field.Label>Monto ($)</Field.Label>
                     <Input
                       type="number"
@@ -130,30 +126,30 @@ export default function FormularioCompra({
 
                 <Field.Root required>
                   <Field.Label>Método de pago</Field.Label>
-                    <MetodoPagoSelect
-                      metodoActual={metodoPago}
-                      onCambiarMetodo={setMetodoPago}
-                      size="md"
-                      width="full"
-                    />
+                  <MetodoPagoSelect
+                    metodoActual={metodoPago}
+                    onCambiarMetodo={setMetodoPago}
+                    size="md"
+                    width="full"
+                  />
                 </Field.Root>
 
                 <Field.Root required>
                   <Field.Label>Tipo</Field.Label>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={tipo}
-                        onChange={(e) => setTipo(e.target.value as TipoCompra)}
-                      >
-                        {TIPOS_COMPRA.map((opcion) => (
-                          <option key={opcion} value={opcion}>
-                            {opcion}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
-                      <NativeSelect.Indicator />
-                    </NativeSelect.Root>
-                  </Field.Root>
+                  <NativeSelect.Root>
+                    <NativeSelect.Field
+                      value={tipo}
+                      onChange={(e) => setTipo(e.target.value as TipoCompra)}
+                    >
+                      {TIPOS_COMPRA.map((opcion) => (
+                        <option key={opcion} value={opcion}>
+                          {opcion}
+                        </option>
+                      ))}
+                    </NativeSelect.Field>
+                    <NativeSelect.Indicator />
+                  </NativeSelect.Root>
+                </Field.Root>
 
                 <Field.Root required>
                   <Field.Label>Detalle</Field.Label>
@@ -165,7 +161,7 @@ export default function FormularioCompra({
                 </Field.Root>
 
                 <HStack gap={3}>
-                  <Field.Root >
+                  <Field.Root>
                     <Field.Label>Fecha Pedido</Field.Label>
                     <Input
                       type="date"
@@ -174,7 +170,7 @@ export default function FormularioCompra({
                     />
                   </Field.Root>
 
-                  <Field.Root >
+                  <Field.Root>
                     <Field.Label>Fecha Entrega</Field.Label>
                     <Input
                       type="date"
@@ -183,7 +179,7 @@ export default function FormularioCompra({
                     />
                   </Field.Root>
 
-                  <Field.Root >
+                  <Field.Root>
                     <Field.Label>Fecha Pago</Field.Label>
                     <Input
                       type="date"
@@ -213,10 +209,10 @@ export default function FormularioCompra({
             </Dialog.Body>
 
             <Dialog.Footer>
-              <Button variant="outline" onClick={onCerrar}>
+              <Button variant="outline" disabled={guardando} onClick={onCerrar}>
                 Cancelar
               </Button>
-              <Button type="submit" colorPalette="blue">
+              <Button type="submit" colorPalette="blue" loading={guardando}>
                 Guardar
               </Button>
             </Dialog.Footer>
@@ -224,5 +220,5 @@ export default function FormularioCompra({
         </Dialog.Positioner>
       </Portal>
     </Dialog.Root>
-  );
+  )
 }

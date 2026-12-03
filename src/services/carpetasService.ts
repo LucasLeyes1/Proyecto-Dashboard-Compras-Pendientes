@@ -1,5 +1,6 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { mkdir } from '@tauri-apps/plugin-fs'
+import { openPath } from '@tauri-apps/plugin-opener'
 
 const RUTA_BASE_COMPRAS = '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS'
 
@@ -24,10 +25,22 @@ export const crearCarpetaCompra = async (
   nCompra: number | null,
   proveedor: string
 ): Promise<string> => {
+  if (!isTauri()) {
+    throw new Error('La aplicación está abierta en el navegador y no en Tauri')
+  }
+
   const rutaCarpeta = construirRutaCarpetaCompra(nCompra, proveedor)
-
-  if (!isTauri()) return rutaCarpeta
-
-  await mkdir(rutaCarpeta, { recursive: true })
+  await mkdir(rutaCarpeta, { recursive: false })
   return rutaCarpeta
+}
+export const abrirCarpetaCompra = async (
+  nCompra: number | null,
+  proveedor: string
+): Promise<void> => {
+  if (!isTauri()) {
+    throw new Error('La aplicación está abierta en el navegador y no en Tauri')
+  }
+
+  const rutaCarpeta = construirRutaCarpetaCompra(nCompra, proveedor)
+  await openPath(rutaCarpeta)
 }
