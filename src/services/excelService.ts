@@ -23,7 +23,6 @@ const RUTA_ARCHIVO_EXCEL =
 
 const HOJA_COMPRAS = 'Compras'
 const HOJA_PENDIENTES = 'Pendientes'
-const HOJA_PROVEEDORES = 'Proveedores'
 
 const COLUMNAS_COMPRAS: Partial<ExcelJS.Column>[] = [
   { header: 'ID', key: 'id', width: 38 },
@@ -111,16 +110,6 @@ const crearLibroInicial = (): ExcelJS.Workbook => {
     { header: 'Detalle', key: 'detalle', width: 40 },
     { header: 'Estado', key: 'estado', width: 16 }
   ])
-
-  const hojaProveedores = workbook.addWorksheet(HOJA_PROVEEDORES)
-  configurarHoja(hojaProveedores, [
-    { header: 'ID', key: 'id', width: 38 },
-    { header: 'Nombre', key: 'nombre', width: 30 },
-    { header: 'Contacto', key: 'contacto', width: 25 },
-    { header: 'Telefono', key: 'telefono', width: 20 },
-    { header: 'Email', key: 'email', width: 28 }
-  ])
-
   return workbook
 }
 
