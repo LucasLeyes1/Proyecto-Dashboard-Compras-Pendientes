@@ -1,49 +1,57 @@
-import { Container,Flex, Heading } from '@chakra-ui/react'
+import { Container,Flex, Heading, Button } from '@chakra-ui/react'
 import { SimpleGrid, Box, Text } from '@chakra-ui/react'
-import { comprasMock } from '../mock/datosCompraMock'
-import { Compra } from '../dominio/compra'
+import { useCompras } from '../context/ComprasContext'
 import TablaComprasAtrasadas from './tablaComprasAtrasadas'
+import type { Compra } from '../dominio/compra'
 import GraficoGastosMensuales from './graficoGastosMensuales'
 
-const ESTADOS_FINALIZADOS = ['TERMINADA', 'CANCELADA'];
+const ESTADOS_FINALIZADOS = ['Finalizada', 'Cancelada'];
 
 const formatearMoneda = (valor: number): string =>
   `$ ${valor.toLocaleString('es-AR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
+    maximumFractionDigits: 2
   })}`
 
 const filtrarComprasDelAnio = (compras: Compra[], anio: number): Compra[] =>
   compras.filter((c) => {
     if (!c.fechaPedido) return false
-    const fecha =
-      c.fechaPedido instanceof Date ? c.fechaPedido : new Date(c.fechaPedido)
-    return fecha.getFullYear() === anio
-  });
+    return Number(String(c.fechaPedido).slice(0, 4)) === anio
+  })
 
 const sumarMontos = (compras: Compra[]): number =>
   compras.reduce((acc, c) => acc + Number(c.monto || 0), 0)
 
-const contarComprasEnProceso = (compras: Compra[]): number =>
+const contarComprasEnProgreso = (compras: Compra[]): number =>
   compras.filter(
-    (c) => !ESTADOS_FINALIZADOS.includes(c.estado.trim().toUpperCase())
+    (c) => !ESTADOS_FINALIZADOS.includes((c.estado || '').trim().toUpperCase())
   ).length
 
 export default function DashBoard() {
-  const anioActual = new Date().getFullYear();
-  const comprasDelAnio = filtrarComprasDelAnio(comprasMock, anioActual);
+  const { compras, cargando, sincronizado, cargarCompras } = useCompras()
+  const anioActual = new Date().getFullYear()
+  const comprasDelAnio = filtrarComprasDelAnio(compras, anioActual)
 
-  const cantidadComprasAnio = comprasDelAnio.length;
+  const cantidadComprasAnio = comprasDelAnio.length
   const totalGastado = sumarMontos(comprasDelAnio)
   const totalMercaderia = sumarMontos(
     comprasDelAnio.filter((c) => c.tipo === 'Mercadería')
   )
 
+  const handleSincronizar = async () => {
+    try {
+      await cargarCompras()
+    } catch (error) {
+      console.error('Error al cargar las compras desde Excel:', error)
+      alert(`No se pudo leer dashboard-compras.xlsx: ${String(error)}`)
+    }
+  }
+
   const totalInsumos = sumarMontos(
     comprasDelAnio.filter((c) => c.tipo === 'Insumos')
   )
 
-  const comprasEnProceso = contarComprasEnProceso(comprasMock)
+  const comprasEnProceso = contarComprasEnProgreso(compras)
 
   const estadisticas: DatosEstadisticasInicio = {
     cantidadComprasAnio,
@@ -54,16 +62,47 @@ export default function DashBoard() {
   }
 
   return (
-    <Container maxW="container.xl" p={5}>
-      <Heading size="lg" mb={4}>
-        DashBoard
-      </Heading>
+   <Container maxW="container.xl" py={6}>
+      <Flex
+        justifyContent="space-between"
+        alignItems="center"
+        mb={6}
+        gap={4}
+        flexWrap="wrap"
+      >
+        <Heading size="lg">Inicio</Heading>
 
+        <Button
+          size="sm"
+          variant={sincronizado ? 'outline' : 'solid'}
+          colorPalette="blue"
+          loading={cargando}
+          onClick={handleSincronizar}
+        >
+          {sincronizado ? 'Sincronizar Excel' : 'Cargar datos desde Excel'}
+        </Button>
+      </Flex>
+
+      {!sincronizado && compras.length === 0 && (
+        <Box
+          bg="blue.50"
+          borderWidth="1px"
+          borderColor="blue.200"
+          rounded="md"
+          p={4}
+          mb={6}
+        >
+          <Text fontSize="sm" color="blue.800">
+            Todavía no se cargaron los datos del archivo Excel. Hacé clic en{' '}
+            <strong>Cargar datos desde Excel</strong> para ver los indicadores y gráficos.
+          </Text>
+        </Box>
+      )}
       <FilaEstadisticas datos={estadisticas} />
 
       <Flex wrap="wrap" gap={4} alignItems="stretch">
-        <TablaComprasAtrasadas compras={comprasMock} />
-        <GraficoGastosMensuales compras={comprasMock} />
+        <TablaComprasAtrasadas compras={compras} />
+        <GraficoGastosMensuales compras={compras} />
       </Flex>
     </Container>
   )

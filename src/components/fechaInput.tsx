@@ -2,11 +2,10 @@ import { useState } from 'react'
 import { Input } from '@chakra-ui/react'
 
 interface FechaInputProps {
-  fechaInicial: Date  | null 
-  onCambiarFecha?: (nuevaFecha: Date) => void
+  fechaInicial: Date | string | null
+  onCambiarFecha?: (nuevaFecha: string) => void
 }
 
-// Convierte un Date a "YYYY-MM-DD" respetando la hora local
 const formatearFechaParaInput = (
   fecha: Date | string | null | undefined
 ): string => {
@@ -33,21 +32,16 @@ const formatearFechaParaInput = (
 
 export default function FechaInput({
   fechaInicial,
-  onCambiarFecha,
+  onCambiarFecha
 }: FechaInputProps) {
   const [fecha, setFecha] = useState<string>(
     formatearFechaParaInput(fechaInicial)
   )
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const nuevoValor = e.target.value; // Formato "YYYY-MM-DD"
-    setFecha(nuevoValor);
-
-    if (onCambiarFecha && nuevoValor) {
-      const [anio, mes, dia] = nuevoValor.split('-').map(Number)
-      // Creamos el Date en hora local para evitar desfases
-      onCambiarFecha(new Date(anio, mes - 1, dia))
-    }
+    const nuevoValor = e.target.value
+    setFecha(nuevoValor)
+    onCambiarFecha?.(nuevoValor)
   }
 
   return (
@@ -65,8 +59,8 @@ export default function FechaInput({
       css={{
         '&::-webkit-calendar-picker-indicator': {
           display: 'none',
-          WebkitAppearance: 'none',
-        },
+          WebkitAppearance: 'none'
+        }
       }}
     />
   )

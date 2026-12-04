@@ -10,7 +10,7 @@ import MetodoPagoSelect from './metodoPagoSelect'
 
 interface CompraRowProps {
   compra: Compra
-  onActualizar: (compraActualizada: Compra) => void
+  onActualizar: (compraActualizada: Compra) => Promise<void> | void
   onEliminar: (nCompra: number | null) => void
 }
 
@@ -32,9 +32,9 @@ export default function CompraRow({ compra, onEliminar, onActualizar}: CompraRow
     setBorrador((prev) => ({ ...prev, [campo]: valor }));
     observer.notificar();
   }
-  const handleActualizar = () => {
-    onActualizar(borrador);
-    setHayCambios(false);
+  const handleActualizar = async () => {
+    await onActualizar(borrador)
+    setHayCambios(false)
   }
 
   return (
@@ -74,19 +74,21 @@ export default function CompraRow({ compra, onEliminar, onActualizar}: CompraRow
     />
 
     <MetodoPagoSelect
-      metodoActual={borrador.metodoPago}
+      metodoActual={borrador.formaPago}
       onCambiarMetodo={(nuevoMetodo) =>
-        registrarCambio('metodoPago', nuevoMetodo)
+        registrarCambio('formaPago', nuevoMetodo)
       }
     />
   </VStack>
 </Table.Cell>
-      <Table.Cell><CeldaEditable
-          valorInicial={borrador.compra}
+      <Table.Cell>
+        <CeldaEditable
+          valorInicial={borrador.detalle}
           maxW="180px"
           multilinea
           onConfirmar={(nuevoValor) =>
-          registrarCambio('compra', nuevoValor.trim())}
+            registrarCambio('detalle', nuevoValor.trim())
+          }
         />
       </Table.Cell>
       <Table.Cell><FechaInput fechaInicial={compra.fechaPedido}

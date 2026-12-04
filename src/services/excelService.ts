@@ -167,6 +167,10 @@ const abrirOCrearWorkbook = async (): Promise<ExcelJS.Workbook> => {
 }
 
 const escribirFilaCompra = (fila: ExcelJS.Row, compra: Compra): void => {
+  const fechaPedido = normalizarFechaTexto(compra.fechaPedido)
+  const fechaEntrega = normalizarFechaTexto(compra.fechaEntrega)
+  const fechaPago = normalizarFechaTexto(compra.fechaPago)
+
   fila.getCell(1).value = compra.id
   fila.getCell(2).value = compra.nCompra
   fila.getCell(3).value = compra.proveedor.toUpperCase().trim()
@@ -175,9 +179,9 @@ const escribirFilaCompra = (fila: ExcelJS.Row, compra: Compra): void => {
   fila.getCell(5).numFmt = '$ #,##0.00'
   fila.getCell(6).value = compra.formaPago
   fila.getCell(7).value = compra.detalle
-  fila.getCell(8).value = normalizarFechaTexto(compra.fechaPedido)
-  fila.getCell(9).value = normalizarFechaTexto(compra.fechaEntrega)
-  fila.getCell(10).value = normalizarFechaTexto(compra.fechaEntrega)
+  fila.getCell(8).value = fechaPedido || null
+  fila.getCell(9).value = fechaEntrega || null
+  fila.getCell(10).value = fechaPago || null
   fila.getCell(11).value = compra.estado
   fila.commit()
 }
