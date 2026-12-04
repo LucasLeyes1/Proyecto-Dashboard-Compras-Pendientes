@@ -8,9 +8,10 @@ import type {
   TipoFlete,
   TipoProveedor
 } from '../dominio/proveedores'
+import { crearCarpetaProveedor } from './carpetasService'
 
 const RUTA_EXCEL_PROVEEDORES =
-  '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\proveedores.xlsx'
+  '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\proveedores.xlsx'
 
 const HOJA_PROVEEDORES = 'Proveedores'
 const HOJA_CONTACTOS = 'Contactos'
@@ -41,6 +42,8 @@ const COLUMNAS_CONTACTOS: Partial<ExcelJS.Column>[] = [
   { header: 'Celular', key: 'celular', width: 18 },
   { header: 'Email', key: 'email', width: 28 }
 ]
+
+
 
 const verificarEntornoTauri = (): void => {
   if (!isTauri()) {
@@ -352,6 +355,7 @@ export const agregarProveedor = async (
   const ultimaFila = obtenerUltimaFilaConDatos(hoja)
   escribirFilaProveedor(hoja.getRow(ultimaFila + 1), nuevoProveedor)
   await guardarWorkbook(workbook)
+  await crearCarpetaProveedor(nuevoProveedor.nombreFantasia)
 
   return nuevoProveedor
 }

@@ -1,13 +1,18 @@
 import { isTauri } from '@tauri-apps/api/core'
-import { mkdir } from '@tauri-apps/plugin-fs'
+import { exists, mkdir } from '@tauri-apps/plugin-fs'
 import { openPath } from '@tauri-apps/plugin-opener'
 
 const RUTA_BASE_COMPRAS = '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS'
 
-const sanitizarNombreCarpeta = (texto: string): string =>
-  texto
+const RUTA_BASE_PROVEEDORES =
+  '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES'
+
+const sanitizarNombreCarpeta = (nombre: string): string =>
+  nombre
+    .toUpperCase()
+    .trim()
     .replace(/[\\/:*?"<>|]/g, '-')
-    .replace(/\.+$/g, '')
+    .replace(/\.+$/, '')
     .trim()
 
 export const construirRutaCarpetaCompra = (
@@ -42,5 +47,32 @@ export const abrirCarpetaCompra = async (
   }
 
   const rutaCarpeta = construirRutaCarpetaCompra(nCompra, proveedor)
+  await openPath(rutaCarpeta)
+}
+
+
+export const crearCarpetaProveedor = async (
+  nombreFantasia: string
+): Promise<string> => {
+  const nombreLimpio = sanitizarNombreCarpeta(nombreFantasia)
+  if (!nombreLimpio) {
+    throw new Error('El nombre del proveedor no es válido para crear una carpeta')
+  }
+
+  const rutaCarpeta = `${RUTA_BASE_PROVEEDORES}\\${nombreLimpio}`
+  const yaExiste = await exists(rutaCarpeta)
+
+  if (!yaExiste) {
+    await mkdir(rutaCarpeta, { recursive: true })
+  }
+
+  return rutaCarpeta
+}
+
+export const abrirCarpetaProveedor = async (
+  nombreFantasia: string
+): Promise<void> => {
+  const nombreLimpio = sanitizarNombreCarpeta(nombreFantasia)
+  const rutaCarpeta = `${RUTA_BASE_PROVEEDORES}\\${nombreLimpio}`
   await openPath(rutaCarpeta)
 }

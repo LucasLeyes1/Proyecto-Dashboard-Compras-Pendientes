@@ -6,40 +6,43 @@
   "permissions": [
     "core:default",
     "opener:default",
-    {
-      "identifier": "fs:allow-mkdir",
-      "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS\\**" },
-        { "path": "\\\\?\\UNC\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS\\**" }
-      ]
-    },
-    {
-      "identifier": "opener:allow-open-path",
-      "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS\\**" },
-        { "path": "\\\\?\\UNC\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS\\**" }
-      ]
-    },
-    {
-      "identifier": "fs:allow-read-file",
-      "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "\\\\?\\UNC\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" }
-      ]
-    },
-    {
-      "identifier": "fs:allow-write-file",
-      "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "\\\\?\\UNC\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" }
-      ]
-    },
-    {
-      "identifier": "fs:allow-exists",
-      "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "\\\\?\\UNC\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" }
-      ]
-    }
+{
+  "identifier": "fs:allow-exists",
+  "allow": [
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" }
+  ]
+},
+{
+  "identifier": "fs:allow-mkdir",
+  "allow": [
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" }
+  ]
+},
+{
+  "identifier": "fs:allow-read-file",
+  "allow": [
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" }
+  ]
+},
+{
+  "identifier": "fs:allow-write-file",
+  "allow": [
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" }
+  ]
+},
+{
+  "identifier": "opener:allow-open-path",
+  "allow": [
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
+    { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" }
+  ]
+}
+
   ]
 }
