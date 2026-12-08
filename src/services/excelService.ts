@@ -83,8 +83,12 @@ const leerNumeroCelda = (valor: ExcelJS.CellValue): number | null => {
   return null
 }
 
-const normalizarTipoCompra = (valor: string): TipoCompra =>
-  valor === 'Insumos' ? 'Insumos' : 'Mercadería'
+const normalizarTipoCompra = (valor: string): TipoCompra => {
+  const limpio = valor.trim().toLowerCase()
+  if (limpio === 'insumos' || limpio === 'insumo') return 'Insumos'
+  if (limpio === 'servicios' || limpio === 'servicio') return 'Servicios'
+  return 'Mercadería'
+}
 
 const configurarHoja = (
   hoja: ExcelJS.Worksheet,

@@ -1,5 +1,5 @@
 import { Container,Flex, Heading, Button } from '@chakra-ui/react'
-import { SimpleGrid, Box, Text } from '@chakra-ui/react'
+import { SimpleGrid, Grid, Box, Text } from '@chakra-ui/react'
 import { useCompras } from '../context/ComprasContext'
 import TablaComprasAtrasadas from './tablaComprasAtrasadas'
 import type { Compra } from '../dominio/compra'
@@ -50,6 +50,9 @@ export default function DashBoard() {
   const totalInsumos = sumarMontos(
     comprasDelAnio.filter((c) => c.tipo === 'Insumos')
   )
+  const totalServicios = comprasDelAnio
+    .filter((c) => c.tipo === 'Servicios')
+    .reduce((acc, c) => acc + Number(c.monto || 0), 0)
 
   const comprasEnProceso = contarComprasEnProgreso(compras)
 
@@ -58,6 +61,7 @@ export default function DashBoard() {
     totalGastado: formatearMoneda(totalGastado),
     totalMercaderia: formatearMoneda(totalMercaderia),
     totalInsumos: formatearMoneda(totalInsumos),
+    totalServicios: formatearMoneda(totalServicios),
     comprasEnProceso
   }
 
@@ -114,15 +118,50 @@ export interface DatosEstadisticasInicio {
   comprasEnProceso: number
   totalMercaderia: string
   totalInsumos: string
+  totalServicios: string
 }
 
 interface FilaEstadisticasProps {
   datos: DatosEstadisticasInicio;
 }
 
-export  function FilaEstadisticas({ datos }: FilaEstadisticasProps) {
+function TarjetaEstadistica({ titulo, valor }: TarjetaEstadisticaProps) {
   return (
-    <SimpleGrid columns={{ base: 1, sm: 2, md: 3, lg: 5 }} gap={4} mb={6}>
+    <Box
+      bg="white"
+      px={3.5}
+      py={4}
+      rounded="md"
+      shadow="sm"
+      borderWidth="1px"
+      minW={0}
+    >
+      <Text fontSize="xs" color="gray.600" mb={1.5} lineHeight="short">
+        {titulo}
+      </Text>
+      <Text
+        fontSize={{ base: 'xl', lg: 'lg', xl: 'xl' }}
+        fontWeight="bold"
+        whiteSpace="nowrap"
+      >
+        {valor}
+      </Text>
+    </Box>
+  )
+}
+
+export function FilaEstadisticas({ datos }: FilaEstadisticasProps) {
+  return (
+    <Grid
+      templateColumns={{
+        base: '1fr',
+        sm: 'repeat(2, 1fr)',
+        md: 'repeat(3, 1fr)',
+        lg: '0.72fr repeat(4, 1.14fr) 0.72fr'
+      }}
+      gap={3}
+      mb={6}
+    >
       <TarjetaEstadistica
         titulo={`Cantidad de Compras ${new Date().getFullYear()}`}
         valor={datos.cantidadComprasAnio}
@@ -140,10 +179,14 @@ export  function FilaEstadisticas({ datos }: FilaEstadisticasProps) {
         valor={datos.totalInsumos}
       />
       <TarjetaEstadistica
+        titulo="Total gastado en Servicios"
+        valor={datos.totalServicios}
+      />
+      <TarjetaEstadistica
         titulo="Compras en proceso"
         valor={datos.comprasEnProceso}
       />
-    </SimpleGrid>
+    </Grid>
   )
 }
 
@@ -153,24 +196,3 @@ interface TarjetaEstadisticaProps {
   valor: string | number;
 }
 
-export  function TarjetaEstadistica({
-  titulo,
-  valor,
-}: TarjetaEstadisticaProps) {
-  return (
-    <Box
-      bg="white"
-      shadow="sm"
-      rounded="md"
-      borderWidth="1px"
-      p={4}
-    >
-      <Text fontSize="sm" color="gray.600" mb={1}>
-        {titulo}
-      </Text>
-      <Text fontSize="2xl" fontWeight="bold" color="gray.800" lineHeight="short">
-        {valor}
-      </Text>
-    </Box>
-  );
-}

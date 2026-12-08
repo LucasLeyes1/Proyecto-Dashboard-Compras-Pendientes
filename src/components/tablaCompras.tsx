@@ -30,6 +30,43 @@ export default function TablaCompras() {
     }
   }
 
+  const ESTADOS_ARCHIVABLES = ['FINALIZADA', 'CANCELADA']
+
+const parsearFechaLocal = (fechaIso: string): Date | null => {
+  if (!fechaIso) return null
+  const [anio, mes, dia] = fechaIso.slice(0, 10).split('-').map(Number)
+  if (!anio || !mes || !dia) return null
+  const fecha = new Date(anio, mes - 1, dia)
+  fecha.setHours(0, 0, 0, 0)
+  return fecha
+}
+
+const esCompraVisibleEnTabla = (compra: Compra): boolean => {
+  const estadoNormalizado = (compra.estado || '').trim().toUpperCase()
+
+  if (!ESTADOS_ARCHIVABLES.includes(estadoNormalizado)) {
+    return true
+  }
+
+  const fechaCompra =
+    parsearFechaLocal(compra.fechaPedido) ??
+    parsearFechaLocal(compra.fechaEntrega)
+
+  if (!fechaCompra) {
+    return true
+  }
+
+  const hoy = new Date()
+  const fechaLimite = new Date(
+    hoy.getFullYear(),
+    hoy.getMonth() - 2,
+    hoy.getDate()
+  )
+  fechaLimite.setHours(0, 0, 0, 0)
+
+  return fechaCompra.getTime() >= fechaLimite.getTime()
+}
+
   const handleAgregarCompra = async (nuevaCompra: Compra) => {
     const datosSinId: Omit<Compra, 'id'> = {
       nCompra: nuevaCompra.nCompra,
@@ -94,9 +131,16 @@ export default function TablaCompras() {
     }
   }
 
-  const comprasFiltradas = filtroEstado
-    ? compras.filter((compra) => compra.estado === filtroEstado)
-    : compras
+  const comprasVigentes = compras.filter(esCompraVisibleEnTabla)
+
+  const comprasFiltradas =
+    !filtroEstado || filtroEstado === 'Todos los estados'
+      ? comprasVigentes
+      : comprasVigentes.filter(
+          (c) =>
+            (c.estado || '').trim().toUpperCase() ===
+            filtroEstado.trim().toUpperCase()
+        )
 
   return (
     <Container maxW="container.xl" p={2}>

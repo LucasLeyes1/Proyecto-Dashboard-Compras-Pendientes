@@ -1,4 +1,4 @@
-import { Box, Heading } from '@chakra-ui/react';
+import { Box, Heading } from '@chakra-ui/react'
 import {
   Bar,
   BarChart,
@@ -8,18 +8,19 @@ import {
   ResponsiveContainer,
   Tooltip,
   XAxis,
-  YAxis,
-} from 'recharts';
-import { Compra } from '../dominio/compra';
+  YAxis
+} from 'recharts'
+import type { Compra } from '../dominio/compra'
 
 interface GraficoGastosMensualesProps {
-  compras: Compra[];
+  compras: Compra[]
 }
 
 interface DatoMensual {
-  mes: string;
-  mercaderia: number;
-  insumos: number;
+  mes: string
+  mercaderia: number
+  insumos: number
+  servicios: number
 }
 
 const MESES = [
@@ -34,59 +35,63 @@ const MESES = [
   'Sep',
   'Oct',
   'Nov',
-  'Dic',
-];
+  'Dic'
+]
 
 const formatearMoneda = (valor: number): string =>
   `$ ${Number(valor || 0).toLocaleString('es-AR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+    maximumFractionDigits: 2
+  })}`
 
 const formatearEjeY = (valor: number): string => {
-  if (valor >= 1_000_000) return `$${(valor / 1_000_000).toFixed(1)}M`;
-  if (valor >= 1_000) return `$${(valor / 1_000).toFixed(0)}k`;
-  return `$${valor}`;
-};
+  if (valor >= 1_000_000) return `$${(valor / 1_000_000).toFixed(1)}M`
+  if (valor >= 1_000) return `$${(valor / 1_000).toFixed(0)}k`
+  return `$${valor}`
+}
 
 const agruparGastosPorMes = (compras: Compra[], anio: number): DatoMensual[] => {
   const base: DatoMensual[] = MESES.map((mes) => ({
     mes,
     mercaderia: 0,
     insumos: 0,
-  }));
+    servicios: 0
+  }))
 
   compras.forEach((c) => {
-    if (!c.fechaPago) return;
-    const fecha =
-      c.fechaPago instanceof Date ? c.fechaPago : new Date(c.fechaPago);
+    if (!c.fechaPago) return
 
-    if (isNaN(fecha.getTime()) || fecha.getFullYear() !== anio) return;
+    const [anioStr, mesStr] = String(c.fechaPago).slice(0, 10).split('-')
+    const anioPago = Number(anioStr)
+    const indiceMes = Number(mesStr) - 1
 
-    const indiceMes = fecha.getMonth();
-    const monto = Number(c.monto || 0);
+    if (anioPago !== anio || indiceMes < 0 || indiceMes > 11) return
+
+    const monto = Number(c.monto || 0)
 
     if (c.tipo === 'Mercadería') {
-      base[indiceMes].mercaderia += monto;
+      base[indiceMes].mercaderia += monto
     } else if (c.tipo === 'Insumos') {
-      base[indiceMes].insumos += monto;
+      base[indiceMes].insumos += monto
+    } else if (c.tipo === 'Servicios') {
+      base[indiceMes].servicios += monto
     }
-  });
+  })
 
-  return base;
-};
+  return base
+}
 
 export default function GraficoGastosMensuales({
-  compras,
+  compras
 }: GraficoGastosMensualesProps) {
-  const anioActual = new Date().getFullYear();
-  const datosMensuales = agruparGastosPorMes(compras, anioActual);
+  const anioActual = new Date().getFullYear()
+  const datosMensuales = agruparGastosPorMes(compras, anioActual)
 
   const totalAnual = datosMensuales.reduce(
-    (acc, item) => acc + item.mercaderia + item.insumos,
+    (acc, item) => acc + item.mercaderia + item.insumos + item.servicios,
     0
-  );
-  const promedioMensual = totalAnual / 12;
+  )
+  const promedioMensual = totalAnual / 12
 
   return (
     <Box
@@ -137,6 +142,12 @@ export default function GraficoGastosMensuales({
               fill="#dd6b20"
               radius={[3, 3, 0, 0]}
             />
+            <Bar
+              dataKey="servicios"
+              name="Servicios"
+              fill="#0d9488"
+              radius={[3, 3, 0, 0]}
+            />
 
             <ReferenceLine
               y={promedioMensual}
@@ -148,12 +159,12 @@ export default function GraficoGastosMensuales({
                 position: 'insideTopLeft',
                 fill: '#2b6cb0',
                 fontSize: 11,
-                fontWeight: 600,
+                fontWeight: 600
               }}
             />
           </BarChart>
         </ResponsiveContainer>
       </Box>
     </Box>
-  );
+  )
 }

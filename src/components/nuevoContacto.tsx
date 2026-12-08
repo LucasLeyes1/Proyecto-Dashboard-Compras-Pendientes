@@ -13,27 +13,39 @@ import type { ContactoProveedor, Proveedor } from '../dominio/proveedores'
 
 interface FormularioContactoProps {
   proveedor: Proveedor
+  contactoInicial?: ContactoProveedor
   onGuardar: (nuevoContacto: Omit<ContactoProveedor, 'id'>) => Promise<void> | void
   onCerrar: () => void
 }
 
 export default function FormularioContacto({
   proveedor,
+  contactoInicial,
   onGuardar,
   onCerrar
 }: FormularioContactoProps) {
-  const [nombreApellido, setNombreApellido] = useState<string>('')
-  const [areaCargo, setAreaCargo] = useState<string>('')
-  const [telefono, setTelefono] = useState<string>('')
-  const [celular, setCelular] = useState<string>('')
-  const [email, setEmail] = useState<string>('')
+  const [nombreApellido, setNombreApellido] = useState<string>(
+    contactoInicial?.nombreApellido ?? ''
+  )
+  const [areaCargo, setAreaCargo] = useState<string>(
+    contactoInicial?.areaCargo ?? ''
+  )
+  const [telefono, setTelefono] = useState<string>(
+    contactoInicial?.telefono ?? ''
+  )
+  const [celular, setCelular] = useState<string>(
+    contactoInicial?.celular ?? ''
+  )
+  const [email, setEmail] = useState<string>(contactoInicial?.email ?? '')
   const [guardando, setGuardando] = useState<boolean>(false)
+
+  const esEdicion = Boolean(contactoInicial)
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
     if (guardando) return
 
-    const nuevoContacto: Omit<ContactoProveedor, 'id'> = {
+    const datosContacto: Omit<ContactoProveedor, 'id'> = {
       proveedorId: proveedor.id,
       empresa: proveedor.nombreFantasia.toUpperCase().trim(),
       nombreApellido: nombreApellido.trim(),
@@ -45,7 +57,7 @@ export default function FormularioContacto({
 
     setGuardando(true)
     try {
-      await onGuardar(nuevoContacto)
+      await onGuardar(datosContacto)
     } finally {
       setGuardando(false)
     }
@@ -64,7 +76,9 @@ export default function FormularioContacto({
         <Dialog.Positioner>
           <Dialog.Content as="form" onSubmit={handleSubmit}>
             <Dialog.Header>
-              <Dialog.Title>Nuevo Contacto</Dialog.Title>
+              <Dialog.Title>
+                {esEdicion ? 'Editar Contacto' : 'Nuevo Contacto'}
+              </Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body>
@@ -128,7 +142,7 @@ export default function FormularioContacto({
                 Cancelar
               </Button>
               <Button type="submit" colorPalette="blue" loading={guardando}>
-                Guardar
+                {esEdicion ? 'Guardar cambios' : 'Guardar'}
               </Button>
             </Dialog.Footer>
           </Dialog.Content>

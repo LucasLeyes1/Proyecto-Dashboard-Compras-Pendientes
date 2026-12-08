@@ -16,38 +16,59 @@ import {
   TIPOS_FLETE,
   type CondicionCompra,
   type Proveedor,
-  type TipoFlete
+  type TipoFlete,
+  type TipoProveedor
 } from '../dominio/proveedores'
-import { TIPOS_PROVEEDOR, type TipoProveedor } from '../dominio/compra'
-
-type TipoOpcion = 'Mercadería' | 'Insumos' | 'Servicios'
-
-const TIPOS_COMPRA: TipoOpcion[] = ['Mercadería', 'Insumos', 'Servicios'   ]
+import { TIPOS_PROVEEDOR } from '../dominio/compra'
 
 interface FormularioProveedorProps {
+  proveedorInicial?: Proveedor
   onGuardar: (nuevoProveedor: Omit<Proveedor, 'id'>) => Promise<void> | void
   onCerrar: () => void
 }
 
 export default function FormularioProveedor({
+  proveedorInicial,
   onGuardar,
   onCerrar
 }: FormularioProveedorProps) {
-  const [nombreFantasia, setNombreFantasia] = useState<string>('')
-  const [razonSocial, setRazonSocial] = useState<string>('')
-  const [cuit, setCuit] = useState<string>('')
-  const [descripcion, setDescripcion] = useState<string>('')
-  const [tipo, setTipo] = useState<TipoProveedor>(TIPOS_PROVEEDOR[0])
-  const [condicionHabitual, setCondicionHabitual] = useState<CondicionCompra>(
-    CONDICIONES_COMPRA[0]
+  const [nombreFantasia, setNombreFantasia] = useState<string>(
+    proveedorInicial?.nombreFantasia ?? ''
   )
-  const [diasEcheq, setDiasEcheq] = useState<string>('')
-  const [flete, setFlete] = useState<TipoFlete>(TIPOS_FLETE[0])
-  const [calleAltura, setCalleAltura] = useState<string>('')
-  const [barrioZona, setBarrioZona] = useState<string>('')
-  const [provincia, setProvincia] = useState<string>('')
+  const [razonSocial, setRazonSocial] = useState<string>(
+    proveedorInicial?.razonSocial ?? ''
+  )
+  const [cuit, setCuit] = useState<string>(proveedorInicial?.cuit ?? '')
+  const [descripcion, setDescripcion] = useState<string>(
+    proveedorInicial?.descripcion ?? ''
+  )
+  const [tipo, setTipo] = useState<TipoProveedor>(
+    proveedorInicial?.tipo ?? TIPOS_PROVEEDOR[0]
+  )
+  const [condicionHabitual, setCondicionHabitual] = useState<CondicionCompra>(
+    proveedorInicial?.condicionHabitual ?? CONDICIONES_COMPRA[0]
+  )
+  const [diasEcheq, setDiasEcheq] = useState<string>(
+    proveedorInicial?.diasEcheq !== null &&
+      proveedorInicial?.diasEcheq !== undefined
+      ? String(proveedorInicial.diasEcheq)
+      : ''
+  )
+  const [flete, setFlete] = useState<TipoFlete>(
+    proveedorInicial?.flete ?? TIPOS_FLETE[0]
+  )
+  const [calleAltura, setCalleAltura] = useState<string>(
+    proveedorInicial?.direccion.calleAltura ?? ''
+  )
+  const [barrioZona, setBarrioZona] = useState<string>(
+    proveedorInicial?.direccion.barrioZona ?? ''
+  )
+  const [provincia, setProvincia] = useState<string>(
+    proveedorInicial?.direccion.provincia ?? ''
+  )
   const [guardando, setGuardando] = useState<boolean>(false)
 
+  const esEdicion = Boolean(proveedorInicial)
   const admiteDiasEcheq =
     condicionHabitual === 'Echeq' || condicionHabitual === 'Efectivo/Echeq'
 
@@ -55,7 +76,7 @@ export default function FormularioProveedor({
     e.preventDefault()
     if (guardando) return
 
-    const nuevoProveedor: Omit<Proveedor, 'id'> = {
+    const datosProveedor: Omit<Proveedor, 'id'> = {
       nombreFantasia: nombreFantasia.toUpperCase().trim(),
       razonSocial: razonSocial.toUpperCase().trim(),
       cuit: cuit.trim(),
@@ -70,12 +91,12 @@ export default function FormularioProveedor({
         barrioZona: barrioZona.trim(),
         provincia: provincia.trim()
       },
-      contactosIds: []
+      contactosIds: proveedorInicial?.contactosIds ?? []
     }
 
     setGuardando(true)
     try {
-      await onGuardar(nuevoProveedor)
+      await onGuardar(datosProveedor)
     } finally {
       setGuardando(false)
     }
@@ -95,7 +116,9 @@ export default function FormularioProveedor({
         <Dialog.Positioner>
           <Dialog.Content as="form" onSubmit={handleSubmit}>
             <Dialog.Header>
-              <Dialog.Title>Nuevo Proveedor</Dialog.Title>
+              <Dialog.Title>
+                {esEdicion ? 'Editar Proveedor' : 'Nuevo Proveedor'}
+              </Dialog.Title>
             </Dialog.Header>
 
             <Dialog.Body>
@@ -137,17 +160,19 @@ export default function FormularioProveedor({
                   <Field.Root required>
                     <Field.Label>Tipo</Field.Label>
                     <NativeSelect.Root>
-                        <NativeSelect.Field
-                            value={tipo}
-                            onChange={(e) => setTipo(e.target.value as TipoProveedor)}
-                        >
-                            {TIPOS_PROVEEDOR.map((opcion) => (
-                                <option key={opcion} value={opcion}>
-                                    {opcion}
-                                </option>
-                            ))}
-                        </NativeSelect.Field>
-                        <NativeSelect.Indicator />
+                      <NativeSelect.Field
+                        value={tipo}
+                        onChange={(e) =>
+                          setTipo(e.target.value as TipoProveedor)
+                        }
+                      >
+                        {TIPOS_PROVEEDOR.map((opcion) => (
+                          <option key={opcion} value={opcion}>
+                            {opcion}
+                          </option>
+                        ))}
+                      </NativeSelect.Field>
+                      <NativeSelect.Indicator />
                     </NativeSelect.Root>
                   </Field.Root>
                 </SimpleGrid>
@@ -256,7 +281,7 @@ export default function FormularioProveedor({
                 Cancelar
               </Button>
               <Button type="submit" colorPalette="blue" loading={guardando}>
-                Guardar
+                {esEdicion ? 'Guardar cambios' : 'Guardar'}
               </Button>
             </Dialog.Footer>
           </Dialog.Content>

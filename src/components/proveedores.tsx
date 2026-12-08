@@ -23,7 +23,9 @@ export default function VistaProveedores() {
     sincronizado,
     cargarProveedores,
     crearNuevoProveedor,
-    crearNuevoContacto
+    editarProveedor,
+    crearNuevoContacto,
+    editarContacto
   } = useProveedores()
 
   const [proveedorSeleccionadoId, setProveedorSeleccionadoId] = useState<
@@ -103,12 +105,17 @@ export default function VistaProveedores() {
         />
 
         <Stack flex={1} w="full" gap={4}>
-          <TarjetaInfoProveedor proveedor={proveedorSeleccionado} />
+          <TarjetaInfoProveedor
+            proveedor={proveedorSeleccionado}
+            onEditarProveedor={editarProveedor}
+          />
 
           <TarjetaContactosProveedor
+            key={proveedorSeleccionado?.id ?? 'sin-proveedor'}
             proveedor={proveedorSeleccionado}
             contactos={contactos}
             onAgregarContacto={crearNuevoContacto}
+            onEditarContacto={editarContacto}
           />
         </Stack>
       </Flex>

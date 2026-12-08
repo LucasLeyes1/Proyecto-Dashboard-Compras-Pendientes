@@ -9,7 +9,7 @@ interface CompraAtrasada extends Compra {
   diasAntiguedad: number;
 }
 
-const ESTADOS_FINALIZADOS = ['TERMINADA', 'CANCELADA'];
+const ESTADOS_FINALIZADOS = ['FINALIZADA', 'CANCELADA'];
 
 const formatearMoneda = (valor: number): string =>
   `$ ${Number(valor || 0).toLocaleString('es-AR', {

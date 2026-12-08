@@ -4,6 +4,7 @@ import {
   Button,
   Flex,
   Heading,
+  HStack,
   SimpleGrid,
   Stack,
   Text
@@ -17,6 +18,7 @@ interface TarjetaContactosProveedorProps {
   onAgregarContacto: (
     nuevoContacto: Omit<ContactoProveedor, 'id'>
   ) => Promise<ContactoProveedor>
+  onEditarContacto: (contactoActualizado: ContactoProveedor) => Promise<void>
 }
 
 interface DatoContactoProps {
@@ -40,12 +42,14 @@ function DatoContacto({ etiqueta, valor }: DatoContactoProps) {
 export default function TarjetaContactosProveedor({
   proveedor,
   contactos,
-  onAgregarContacto
+  onAgregarContacto,
+  onEditarContacto
 }: TarjetaContactosProveedorProps) {
   const [contactoSeleccionadoId, setContactoSeleccionadoId] = useState<
     string | null
   >(null)
   const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
+  const [editandoContacto, setEditandoContacto] = useState<boolean>(false)
 
   const contactosDelProveedor = proveedor
     ? contactos.filter((c) => c.proveedorId === proveedor.id)
@@ -64,6 +68,23 @@ export default function TarjetaContactosProveedor({
     } catch (error) {
       console.error('Error al guardar el contacto:', error)
       alert(`No se pudo guardar el contacto en Excel: ${String(error)}`)
+    }
+  }
+
+  const handleGuardarEdicionContacto = async (
+    datosEditados: Omit<ContactoProveedor, 'id'>
+  ) => {
+    if (!contactoSeleccionado) return
+
+    try {
+      await onEditarContacto({
+        ...datosEditados,
+        id: contactoSeleccionado.id
+      })
+      setEditandoContacto(false)
+    } catch (error) {
+      console.error('Error al actualizar el contacto:', error)
+      alert(`No se pudo actualizar el contacto en Excel: ${String(error)}`)
     }
   }
 
@@ -124,14 +145,28 @@ export default function TarjetaContactosProveedor({
                 </Text>
               </Box>
 
-              <Button
-                size="xs"
-                variant="outline"
-                colorPalette="gray"
-                onClick={() => setContactoSeleccionadoId(null)}
-              >
-                Volver a la lista
-              </Button>
+              <HStack gap={2}>
+                <Button
+                  size="xs"
+                  variant="outline"
+                  colorPalette="blue"
+                  onClick={() => setEditandoContacto(true)}
+                >
+                  Editar
+                </Button>
+
+                <Button
+                  size="xs"
+                  variant="outline"
+                  colorPalette="gray"
+                  onClick={() => {
+                    setEditandoContacto(false)
+                    setContactoSeleccionadoId(null)
+                  }}
+                >
+                  Volver a la lista
+                </Button>
+              </HStack>
             </Flex>
 
             <SimpleGrid columns={{ base: 1, sm: 2, lg: 3 }} gap={3}>
@@ -168,7 +203,13 @@ export default function TarjetaContactosProveedor({
             </Text>
           </Flex>
         ) : (
-          <Stack gap={0} divideY="1px" borderWidth="1px" rounded="md" overflow="hidden">
+          <Stack
+            gap={0}
+            divideY="1px"
+            borderWidth="1px"
+            rounded="md"
+            overflow="hidden"
+          >
             {contactosDelProveedor.map((contacto) => (
               <Flex
                 key={contacto.id}
@@ -200,6 +241,15 @@ export default function TarjetaContactosProveedor({
           proveedor={proveedor}
           onGuardar={handleGuardarContacto}
           onCerrar={() => setMostrarFormulario(false)}
+        />
+      )}
+
+      {editandoContacto && proveedor && contactoSeleccionado && (
+        <FormularioContacto
+          proveedor={proveedor}
+          contactoInicial={contactoSeleccionado}
+          onGuardar={handleGuardarEdicionContacto}
+          onCerrar={() => setEditandoContacto(false)}
         />
       )}
     </>
