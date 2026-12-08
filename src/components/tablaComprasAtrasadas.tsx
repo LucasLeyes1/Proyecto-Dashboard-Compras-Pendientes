@@ -14,34 +14,38 @@ const ESTADOS_FINALIZADOS = ['TERMINADA', 'CANCELADA'];
 const formatearMoneda = (valor: number): string =>
   `$ ${Number(valor || 0).toLocaleString('es-AR', {
     minimumFractionDigits: 2,
-    maximumFractionDigits: 2,
-  })}`;
+    maximumFractionDigits: 2
+  })}`
 
-const calcularDiasAntiguedad = (fechaPedido: Date): number => {
-  const hoy = new Date();
-  hoy.setHours(0, 0, 0, 0);
+const calcularDiasAntiguedad = (fechaPedido: string): number => {
+  if (!fechaPedido) return 0
 
-  const fecha =
-    fechaPedido instanceof Date ? new Date(fechaPedido) : new Date(fechaPedido);
-  fecha.setHours(0, 0, 0, 0);
+  const hoy = new Date()
+  hoy.setHours(0, 0, 0, 0)
 
-  const diferenciaMs = hoy.getTime() - fecha.getTime();
-  return Math.max(0, Math.floor(diferenciaMs / (1000 * 60 * 60 * 24)));
-};
+  const [anio, mes, dia] = fechaPedido.slice(0, 10).split('-').map(Number)
+  if (!anio || !mes || !dia) return 0
+
+  const fecha = new Date(anio, mes - 1, dia)
+  fecha.setHours(0, 0, 0, 0)
+
+  const diferenciaMs = hoy.getTime() - fecha.getTime()
+  return Math.max(0, Math.floor(diferenciaMs / (1000 * 60 * 60 * 24)))
+}
 
 const obtenerTopComprasAtrasadas = (compras: Compra[]): CompraAtrasada[] =>
   compras
     .filter(
       (c) =>
-        c.fechaPedido !== null &&
-        !ESTADOS_FINALIZADOS.includes(c.estado.trim().toUpperCase())
+        Boolean(c.fechaPedido) &&
+        !ESTADOS_FINALIZADOS.includes((c.estado || '').trim().toUpperCase())
     )
     .map((c) => ({
       ...c,
-      diasAntiguedad: calcularDiasAntiguedad(c.fechaPedido!),
+      diasAntiguedad: calcularDiasAntiguedad(c.fechaPedido)
     }))
     .sort((a, b) => b.diasAntiguedad - a.diasAntiguedad)
-    .slice(0, 10);
+    .slice(0, 10)
 
 export default function TablaComprasAtrasadas({
   compras,

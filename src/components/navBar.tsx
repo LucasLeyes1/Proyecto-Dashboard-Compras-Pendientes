@@ -1,6 +1,7 @@
 import { Box, Button, Container, Flex, HStack } from '@chakra-ui/react'
 import { Link, useLocation } from 'react-router-dom'
 import { useCompras } from '../context/ComprasContext'
+import { useProveedores } from '../context/ProveedoresContext'
 
 const SECCIONES = [
   { label: 'Inicio', path: '/' },
@@ -11,18 +12,21 @@ const SECCIONES = [
 
 export default function Navbar() {
   const location = useLocation()
-  const { cargarCompras } = useCompras()
+const { cargarCompras } = useCompras()
+const { cargarProveedores } = useProveedores()
 
-  const handleClickSeccion = async (path: string) => {
-    if (path !== '/compras' && path !== '/') return
-
-    try {
+const handleClickSeccion = async (path: string) => {
+  try {
+    if (path === '/compras' || path === '/') {
       await cargarCompras()
-    } catch (error) {
-      console.error('Error al cargar las compras desde Excel:', error)
-      alert(`No se pudo leer el archivo Excel: ${String(error)}`)
+    } else if (path === '/proveedores') {
+      await cargarProveedores()
     }
+  } catch (error) {
+    console.error('Error al cargar datos desde Excel:', error)
+    alert(`No se pudo leer el archivo Excel: ${String(error)}`)
   }
+}
 
   return (
     <Box

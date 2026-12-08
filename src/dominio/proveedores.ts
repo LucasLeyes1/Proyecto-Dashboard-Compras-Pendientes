@@ -1,4 +1,7 @@
-export type TipoProveedor = 'Mercadería' | 'Insumos' | 'Servicio'
+import type { TipoProveedor } from './compra'
+
+export type { TipoProveedor }
+
 
 export type CondicionCompra =
   | 'Echeq'
@@ -40,11 +43,6 @@ export interface ContactoProveedor {
   email: string
 }
 
-export const TIPOS_PROVEEDOR: TipoProveedor[] = [
-  'Mercadería',
-  'Insumos',
-  'Servicio'
-]
 
 export const CONDICIONES_COMPRA: CondicionCompra[] = [
   'Transferencia',

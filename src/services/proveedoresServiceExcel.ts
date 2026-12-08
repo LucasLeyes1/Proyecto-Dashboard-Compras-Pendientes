@@ -104,7 +104,8 @@ const serializarContactosIds = (ids: string[]): string =>
   Array.from(new Set(ids.filter(Boolean))).join(', ')
 
 const normalizarTipoProveedor = (valor: string): TipoProveedor => {
-  if (valor === 'Insumos' || valor === 'Servicio') return valor
+  if (valor === 'Insumos' || valor === 'Servicios') return valor
+  if (valor === 'Servicio') return 'Servicios'
   return 'Mercadería'
 }
 

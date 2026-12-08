@@ -2,7 +2,7 @@ import { isTauri } from '@tauri-apps/api/core'
 import { exists, readFile, writeFile } from '@tauri-apps/plugin-fs'
 import ExcelJS from 'exceljs'
 
-export type TipoCompra = 'Mercadería' | 'Insumos'
+export type TipoCompra = 'Mercadería' | 'Insumos' | 'Servicios'
 
 export interface Compra {
   id: string

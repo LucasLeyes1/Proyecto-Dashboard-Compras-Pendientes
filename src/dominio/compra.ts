@@ -8,16 +8,10 @@ export const METODOS_PAGO = [
   'efectivo/cheque'
 ]
 
-export const ESTADOS_COMPRA = [
-  'Pendiente',
-  'Pedido',
-  'Pagado sin Entregar',
-  'Entregado sin Pagar',
-  'Finalizada',
-  'Cancelada'
-]
 
-export const TIPOS_COMPRA = [
+export type TipoProveedor = 'Mercadería' | 'Insumos' | 'Servicios'
+export const TIPOS_PROVEEDOR: TipoProveedor[] = [
   'Mercadería',
-  'Insumos'
+  'Insumos',
+  'Servicios'
 ]

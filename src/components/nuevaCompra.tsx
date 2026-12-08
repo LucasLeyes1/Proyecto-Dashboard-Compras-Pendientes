@@ -9,10 +9,15 @@ import {
   Stack,
   HStack
 } from '@chakra-ui/react'
-import { Compra, TipoCompra, METODOS_PAGO } from '../dominio/compra'
+import {
+  Compra,
+  TipoCompra,
+  METODOS_PAGO,
+  TIPOS_PROVEEDOR
+} from '../dominio/compra'
 import MetodoPagoSelect from './metodoPagoSelect'
 
-const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos']
+const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos', 'Servicios']
 
 const ESTADOS_OPCIONES = [
   'Pendiente',
@@ -136,17 +141,17 @@ export default function FormularioCompra({
 
                 <Field.Root required>
                   <Field.Label>Tipo</Field.Label>
-                  <NativeSelect.Root>
-                    <NativeSelect.Field
-                      value={tipo}
-                      onChange={(e) => setTipo(e.target.value as TipoCompra)}
-                    >
-                      {TIPOS_COMPRA.map((opcion) => (
-                        <option key={opcion} value={opcion}>
-                          {opcion}
-                        </option>
-                      ))}
-                    </NativeSelect.Field>
+                    <NativeSelect.Root>
+                      <NativeSelect.Field
+                        value={tipo}
+                        onChange={(e) => setTipo(e.target.value as TipoCompra)}
+                      >
+                        {TIPOS_PROVEEDOR.map((opcion) => (
+                          <option key={opcion} value={opcion}>
+                            {opcion}
+                          </option>
+                        ))}
+                      </NativeSelect.Field>
                     <NativeSelect.Indicator />
                   </NativeSelect.Root>
                 </Field.Root>
