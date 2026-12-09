@@ -17,8 +17,6 @@ import {
 } from '../dominio/compra'
 import MetodoPagoSelect from './metodoPagoSelect'
 
-const TIPOS_COMPRA: TipoCompra[] = ['Mercadería', 'Insumos', 'Servicios']
-
 const ESTADOS_OPCIONES = [
   'Pendiente',
   'Pedido',

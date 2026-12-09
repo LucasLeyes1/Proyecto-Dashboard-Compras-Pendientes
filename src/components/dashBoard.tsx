@@ -1,5 +1,5 @@
 import { Container,Flex, Heading, Button } from '@chakra-ui/react'
-import { SimpleGrid, Grid, Box, Text } from '@chakra-ui/react'
+import { Grid, Box, Text } from '@chakra-ui/react'
 import { useCompras } from '../context/ComprasContext'
 import TablaComprasAtrasadas from './tablaComprasAtrasadas'
 import type { Compra } from '../dominio/compra'

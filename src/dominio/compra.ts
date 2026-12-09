@@ -1,4 +1,7 @@
-export type { Compra, TipoCompra } from '../services/excelService'
+import type { Compra, TipoCompra } from '../services/excelService'
+
+export type { Compra, TipoCompra }
+export type MetodoPago = Compra['formaPago']
 
 export const METODOS_PAGO = [
   'Transferencia',
