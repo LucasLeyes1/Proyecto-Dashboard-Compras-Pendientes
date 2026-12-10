@@ -22,10 +22,8 @@ export type EstadoCompra = (typeof ESTADOS_COMPRA)[number]
 export const METODOS_PAGO = [
   'Transferencia',
   'Efectivo',
-  'Cheque',
   'Echeq',
   'Efectivo/Transferencia',
-  'Efectivo/Cheque',
   'Efectivo/Echeq'
 ] as const
 
@@ -41,3 +39,16 @@ export const TIPOS_FLETE = [
 ] as const
 
 export type TipoFlete = (typeof TIPOS_FLETE)[number]
+
+export const METODOS_CON_MONTO_A: readonly MetodoPago[] = [
+  'Transferencia',
+  'Echeq',
+  'Efectivo/Transferencia',
+  'Efectivo/Echeq'
+]
+
+export const METODOS_CON_MONTO_B: readonly MetodoPago[] = [
+  'Efectivo',
+  'Efectivo/Transferencia',
+  'Efectivo/Echeq'
+]

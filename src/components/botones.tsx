@@ -1,4 +1,4 @@
-import { Button, HStack, IconButton } from '@chakra-ui/react'
+import { Button, VStack, HStack, IconButton } from '@chakra-ui/react'
 import{useState} from 'react'
 import ConfirmarEliminacionDialog from './ventanaEliminacion'
 import { abrirCarpetaCompra } from '../services/carpetasService'
@@ -35,22 +35,23 @@ export default function AccionesCompra({
 
   return (
     <>
-      <HStack gap={1.5} alignItems="center">
+      <VStack gap={1.5} alignItems="stretch" w="fit-content">
         <Button
-          size="sm"
+          size="xs"
           colorPalette="blue"
           disabled={!puedeActualizar}
           onClick={onActualizar}
+          w="full"
         >
           Actualizar
         </Button>
 
+      <HStack gap={1.5}>
         <IconButton
+          aria-label="Abrir carpeta"
           size="xs"
           variant="outline"
-          colorPalette="gray"
-          aria-label="Abrir carpeta"
-          title="Abrir carpeta"
+          flex={1}
           onClick={handleAbrirCarpeta}
         >
           <svg
@@ -65,17 +66,17 @@ export default function AccionesCompra({
           >
             <path d="M20 20a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-7.9a2 2 0 0 1-1.69-.9L9.6 3.9A2 2 0 0 0 7.93 3H4a2 2 0 0 0-2 2v13a2 2 0 0 0 2 2Z" />
           </svg>
-        </IconButton>
+          </IconButton>
 
-        <IconButton
-          size="xs"
-          variant="outline"
-          colorPalette="red"
-          aria-label="Eliminar compra"
-          title="Eliminar compra"
-          onClick={() => setMostrarConfirmacion(true)}
-        >
-          <svg
+            <IconButton
+              aria-label="Eliminar compra"
+              size="xs"
+              variant="outline"
+              colorPalette="red"
+              flex={1}
+              onClick={onEliminar}
+            >
+            <svg
             width="14"
             height="14"
             viewBox="0 0 24 24"
@@ -91,8 +92,9 @@ export default function AccionesCompra({
             <line x1="10" x2="10" y1="11" y2="17" />
             <line x1="14" x2="14" y1="11" y2="17" />
           </svg>
-        </IconButton>
-      </HStack>
+          </IconButton>
+        </HStack>
+      </VStack>
 
       {mostrarConfirmacion && (
         <ConfirmarEliminacionDialog
@@ -103,5 +105,5 @@ export default function AccionesCompra({
         />
       )}
     </>
-  );
+  )
 }

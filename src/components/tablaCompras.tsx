@@ -14,31 +14,7 @@ import CompraRow from './compraRow'
 import FiltroEstado from './filtroEstado'
 import FormularioCompra from './nuevaCompra'
 
-export default function TablaCompras() {
-  const {
-    compras,
-    cargando,
-    sincronizado,
-    siguienteNumeroOC,
-    cargarCompras,
-    crearNuevaCompra,
-    editarCompra,
-    borrarCompra
-  } = useCompras()
-
-  const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
-  const [filtroEstado, setFiltroEstado] = useState<string>('')
-
-  const handleSincronizar = async () => {
-    try {
-      await cargarCompras()
-    } catch (error) {
-      console.error('Error al sincronizar el Excel:', error)
-      alert(`No se pudo leer dashboard-compras.xlsx: ${String(error)}`)
-    }
-  }
-
-  const ESTADOS_ARCHIVABLES = ['FINALIZADA', 'CANCELADA']
+const ESTADOS_ARCHIVABLES = ['FINALIZADA', 'CANCELADA']
 
 const parsearFechaLocal = (fechaIso: string): Date | null => {
   if (!fechaIso) return null
@@ -75,17 +51,45 @@ const esCompraVisibleEnTabla = (compra: Compra): boolean => {
   return fechaCompra.getTime() >= fechaLimite.getTime()
 }
 
+export default function TablaCompras() {
+  const {
+    compras,
+    cargando,
+    sincronizado,
+    siguienteNumeroOC,
+    cargarCompras,
+    crearNuevaCompra,
+    editarCompra,
+    borrarCompra
+  } = useCompras()
+
+  const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
+  const [filtroEstado, setFiltroEstado] = useState<string>('')
+
+  const handleSincronizar = async () => {
+    try {
+      await cargarCompras()
+    } catch (error) {
+      console.error('Error al sincronizar el Excel:', error)
+      alert(`No se pudo leer dashboard-compras.xlsx: ${String(error)}`)
+    }
+  }
+
   const handleAgregarCompra = async (nuevaCompra: Compra) => {
     const datosSinId: Omit<Compra, 'id'> = {
       nCompra: nuevaCompra.nCompra,
       proveedor: nuevaCompra.proveedor,
       tipo: nuevaCompra.tipo,
       monto: nuevaCompra.monto,
+      montoEfectivo: nuevaCompra.montoEfectivo,
       formaPago: nuevaCompra.formaPago,
       detalle: nuevaCompra.detalle,
       fechaPedido: nuevaCompra.fechaPedido,
       fechaEntrega: nuevaCompra.fechaEntrega,
+      fechaComprobante: nuevaCompra.fechaComprobante,
+      fechaComprobanteEfectivo: nuevaCompra.fechaComprobanteEfectivo,
       fechaPago: nuevaCompra.fechaPago,
+      fechaPagoEfectivo: nuevaCompra.fechaPagoEfectivo,
       estado: nuevaCompra.estado
     }
 
@@ -151,7 +155,7 @@ const esCompraVisibleEnTabla = (compra: Compra): boolean => {
         )
 
   return (
-    <Container maxW="container.xl" p={2}>
+    <Container maxW="full" px={3} py={2}>
       <Heading size="lg" mb={4}>
         Compras
       </Heading>
@@ -190,10 +194,11 @@ const esCompraVisibleEnTabla = (compra: Compra): boolean => {
           variant="outline"
           css={{
             '& th, & td': {
-              paddingInline: '8px',
-              paddingBlock: '6px'
+              paddingInline: '5px',
+              paddingBlock: '5px'
             },
             '& th': {
+              fontSize: 'xs',
               whiteSpace: 'nowrap'
             }
           }}
@@ -202,11 +207,11 @@ const esCompraVisibleEnTabla = (compra: Compra): boolean => {
             <Table.Row>
               <Table.ColumnHeader>Nº OC</Table.ColumnHeader>
               <Table.ColumnHeader>Proveedor</Table.ColumnHeader>
-              <Table.ColumnHeader>Tipo</Table.ColumnHeader>
-              <Table.ColumnHeader>Monto</Table.ColumnHeader>
+              <Table.ColumnHeader>Método de pago</Table.ColumnHeader>
+              <Table.ColumnHeader textAlign="right">Monto</Table.ColumnHeader>
               <Table.ColumnHeader>Detalle</Table.ColumnHeader>
-              <Table.ColumnHeader>Fecha Pedido</Table.ColumnHeader>
-              <Table.ColumnHeader>Fecha Entrega</Table.ColumnHeader>
+              <Table.ColumnHeader>Pedido / Entrega</Table.ColumnHeader>
+              <Table.ColumnHeader>Comprobantes</Table.ColumnHeader>
               <Table.ColumnHeader>Fecha Pago</Table.ColumnHeader>
               <Table.ColumnHeader>Estado</Table.ColumnHeader>
               <Table.ColumnHeader>Acciones</Table.ColumnHeader>

@@ -16,11 +16,15 @@ export interface Compra {
   proveedor: string
   tipo: TipoCompra
   monto: number
+  montoEfectivo: number
   formaPago: MetodoPago
   detalle: string
   fechaPedido: string
   fechaEntrega: string
+  fechaComprobante: string
+  fechaComprobanteEfectivo: string
   fechaPago: string
+  fechaPagoEfectivo: string
   estado: EstadoCompra
 }
 
@@ -36,11 +40,15 @@ const COLUMNAS_COMPRAS: Partial<ExcelJS.Column>[] = [
   { header: 'Proveedor', key: 'proveedor', width: 28 },
   { header: 'Tipo', key: 'tipo', width: 16 },
   { header: 'Monto', key: 'monto', width: 18 },
+  { header: 'MontoEfectivo', key: 'montoEfectivo', width: 18 },
   { header: 'FormaPago', key: 'formaPago', width: 18 },
   { header: 'Detalle', key: 'detalle', width: 36 },
   { header: 'FechaPedido', key: 'fechaPedido', width: 15 },
   { header: 'FechaEntrega', key: 'fechaEntrega', width: 15 },
+  { header: 'FechaComprobante', key: 'fechaComprobante', width: 16 },
+  { header: 'FechaComprobanteEfectivo', key: 'fechaComprobanteEfectivo', width: 18 },
   { header: 'FechaPago', key: 'fechaPago', width: 15 },
+  { header: 'FechaPagoEfectivo', key: 'fechaPagoEfectivo', width: 15 },
   { header: 'Estado', key: 'estado', width: 16 }
 ]
 
@@ -142,6 +150,7 @@ const crearLibroInicial = (): ExcelJS.Workbook => {
   const hojaCompras = workbook.addWorksheet(HOJA_COMPRAS)
   configurarHoja(hojaCompras, COLUMNAS_COMPRAS)
   hojaCompras.getColumn('monto').numFmt = '$ #,##0.00'
+  hojaCompras.getColumn('montoEfectivo').numFmt = '$ #,##0.00'
 
   const hojaPendientes = workbook.addWorksheet(HOJA_PENDIENTES)
   configurarHoja(hojaPendientes, [
@@ -198,7 +207,10 @@ const abrirOCrearWorkbook = async (): Promise<ExcelJS.Workbook> => {
 const escribirFilaCompra = (fila: ExcelJS.Row, compra: Compra): void => {
   const fechaPedido = normalizarFechaTexto(compra.fechaPedido)
   const fechaEntrega = normalizarFechaTexto(compra.fechaEntrega)
+  const fechaComprobante = normalizarFechaTexto(compra.fechaComprobante)
+  const fechaComprobanteEfectivo = normalizarFechaTexto(compra.fechaComprobanteEfectivo)
   const fechaPago = normalizarFechaTexto(compra.fechaPago)
+  const fechaPagoEfectivo = normalizarFechaTexto(compra.fechaPagoEfectivo)
 
   fila.getCell(1).value = compra.id
   fila.getCell(2).value = compra.nCompra
@@ -206,12 +218,17 @@ const escribirFilaCompra = (fila: ExcelJS.Row, compra: Compra): void => {
   fila.getCell(4).value = compra.tipo
   fila.getCell(5).value = compra.monto
   fila.getCell(5).numFmt = '$ #,##0.00'
-  fila.getCell(6).value = compra.formaPago
-  fila.getCell(7).value = compra.detalle
-  fila.getCell(8).value = fechaPedido || null
-  fila.getCell(9).value = fechaEntrega || null
-  fila.getCell(10).value = fechaPago || null
-  fila.getCell(11).value = compra.estado
+  fila.getCell(6).value = compra.montoEfectivo
+  fila.getCell(6).numFmt = '$ #,##0.00'
+  fila.getCell(7).value = compra.formaPago
+  fila.getCell(8).value = compra.detalle
+  fila.getCell(9).value = fechaPedido || null
+  fila.getCell(10).value = fechaEntrega || null
+  fila.getCell(11).value = fechaComprobante || null
+  fila.getCell(12).value = fechaComprobanteEfectivo || null
+  fila.getCell(13).value = fechaPago || null
+  fila.getCell(14).value = fechaPagoEfectivo || null
+  fila.getCell(15).value = compra.estado
   fila.commit()
 }
 
@@ -226,12 +243,16 @@ const leerFilaCompra = (fila: ExcelJS.Row): Compra | null => {
     proveedor,
     tipo: normalizarTipoCompra(leerTextoCelda(fila.getCell(4).value)),
     monto: leerNumeroCelda(fila.getCell(5).value) ?? 0,
-    formaPago: normalizarFormaPago(leerTextoCelda(fila.getCell(6).value)),
-    detalle: leerTextoCelda(fila.getCell(7).value),
-    fechaPedido: leerTextoCelda(fila.getCell(8).value),
-    fechaEntrega: leerTextoCelda(fila.getCell(9).value),
-    fechaPago: leerTextoCelda(fila.getCell(10).value),
-    estado: normalizarEstadoCompra(leerTextoCelda(fila.getCell(11).value))
+    montoEfectivo: leerNumeroCelda(fila.getCell(6).value) ?? 0,
+    formaPago: normalizarFormaPago(leerTextoCelda(fila.getCell(7).value)),
+    detalle: leerTextoCelda(fila.getCell(8).value),
+    fechaPedido: leerTextoCelda(fila.getCell(9).value),
+    fechaEntrega: leerTextoCelda(fila.getCell(10).value),
+    fechaComprobante: leerTextoCelda(fila.getCell(11).value),
+    fechaComprobanteEfectivo: leerTextoCelda(fila.getCell(12).value),
+    fechaPago: leerTextoCelda(fila.getCell(13).value),
+    fechaPagoEfectivo: leerTextoCelda(fila.getCell(14).value),
+    estado: normalizarEstadoCompra(leerTextoCelda(fila.getCell(15).value))
   }
 }
 

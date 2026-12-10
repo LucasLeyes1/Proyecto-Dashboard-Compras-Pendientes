@@ -2,8 +2,9 @@ import { useState } from 'react'
 import { Input } from '@chakra-ui/react'
 
 interface FechaInputProps {
-  fechaInicial: Date | string | null
-  onCambiarFecha?: (nuevaFecha: string) => void
+  fechaInicial: string
+  onCambiarFecha: (nuevaFecha: string) => void
+  disabled?: boolean
 }
 
 const formatearFechaParaInput = (
@@ -32,13 +33,15 @@ const formatearFechaParaInput = (
 
 export default function FechaInput({
   fechaInicial,
-  onCambiarFecha
+  onCambiarFecha,
+  disabled = false
 }: FechaInputProps) {
   const [fecha, setFecha] = useState<string>(
     formatearFechaParaInput(fechaInicial)
   )
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (disabled) return
     const nuevoValor = e.target.value
     setFecha(nuevoValor)
     onCambiarFecha?.(nuevoValor)
@@ -48,14 +51,19 @@ export default function FechaInput({
     <Input
       type="date"
       size="xs"
-      width="92px"
-      px={1.5}
+      width="90px"
+      px={1}
       fontSize="xs"
       textAlign="center"
-      cursor="pointer"
+      disabled={disabled}
+      cursor={disabled ? 'not-allowed' : 'pointer'}
       value={fecha}
       onChange={handleChange}
-      onClick={(e) => e.currentTarget.showPicker?.()}
+      onClick={(e) => {
+        if (!disabled) {
+          e.currentTarget.showPicker?.()
+        }
+      }}
       css={{
         '&::-webkit-calendar-picker-indicator': {
           display: 'none',

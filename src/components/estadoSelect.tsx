@@ -22,7 +22,7 @@ export default function EstadoSelect({
   }
 
   return (
-    <NativeSelect.Root size="xs" width="125px">
+    <NativeSelect.Root size="xs" width="112px">
       <NativeSelect.Field
         placeholder={estadoActual}
         value={estadoSeleccionado}
