@@ -5,7 +5,7 @@ import TablaComprasAtrasadas from './tablaComprasAtrasadas'
 import type { Compra } from '../dominio/compra'
 import GraficoGastosMensuales from './graficoGastosMensuales'
 
-const ESTADOS_FINALIZADOS = ['Finalizada', 'Cancelada'];
+const ESTADOS_FINALIZADOS = ['FINALIZADA', 'CANCELADA']
 
 const formatearMoneda = (valor: number): string =>
   `$ ${valor.toLocaleString('es-AR', {

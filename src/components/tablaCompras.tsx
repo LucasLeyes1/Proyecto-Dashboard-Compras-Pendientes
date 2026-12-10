@@ -1,10 +1,18 @@
 import { useState } from 'react'
-import { Table, Container, Box, Flex, Button, HStack, Heading } from '@chakra-ui/react'
-import CompraRow from './compraRow'
-import FormularioCompra from './nuevaCompra'
-import FiltroEstado from './filtroEstado'
+import {
+  Box,
+  Button,
+  Container,
+  Flex,
+  Heading,
+  HStack,
+  Table
+} from '@chakra-ui/react'
 import { useCompras } from '../context/ComprasContext'
-import type { Compra } from '../services/excelService'
+import type { Compra } from '../dominio/compra'
+import CompraRow from './compraRow'
+import FiltroEstado from './filtroEstado'
+import FormularioCompra from './nuevaCompra'
 
 export default function TablaCompras() {
   const {

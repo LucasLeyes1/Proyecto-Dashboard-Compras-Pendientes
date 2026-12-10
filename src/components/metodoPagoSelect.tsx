@@ -1,5 +1,5 @@
 import { NativeSelect } from '@chakra-ui/react'
-import { METODOS_PAGO, type MetodoPago } from '../dominio/compra'
+import { METODOS_PAGO, type MetodoPago } from '../dominio/opciones'
 
 interface MetodoPagoSelectProps {
   metodoActual: MetodoPago

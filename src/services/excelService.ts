@@ -1,8 +1,14 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { exists, readFile, writeFile } from '@tauri-apps/plugin-fs'
 import ExcelJS from 'exceljs'
-
-export type TipoCompra = 'Mercadería' | 'Insumos' | 'Servicios'
+import {
+  ESTADOS_COMPRA,
+  METODOS_PAGO,
+  TIPOS_RUBRO,
+  type EstadoCompra,
+  type MetodoPago,
+  type TipoCompra
+} from '../dominio/opciones'
 
 export interface Compra {
   id: string
@@ -10,12 +16,12 @@ export interface Compra {
   proveedor: string
   tipo: TipoCompra
   monto: number
-  formaPago: string
+  formaPago: MetodoPago
   detalle: string
   fechaPedido: string
   fechaEntrega: string
   fechaPago: string
-  estado: string
+  estado: EstadoCompra
 }
 
 const RUTA_ARCHIVO_EXCEL =
@@ -85,9 +91,39 @@ const leerNumeroCelda = (valor: ExcelJS.CellValue): number | null => {
 
 const normalizarTipoCompra = (valor: string): TipoCompra => {
   const limpio = valor.trim().toLowerCase()
-  if (limpio === 'insumos' || limpio === 'insumo') return 'Insumos'
-  if (limpio === 'servicios' || limpio === 'servicio') return 'Servicios'
-  return 'Mercadería'
+  const encontrado = TIPOS_RUBRO.find(
+    (opcion) => opcion.toLowerCase() === limpio
+  )
+  if (encontrado) return encontrado
+  if (limpio === 'insumo') return 'Insumos'
+  if (limpio === 'servicio') return 'Servicios'
+  return TIPOS_RUBRO[0]
+}
+
+const normalizarFormaPago = (valor: string): MetodoPago => {
+  const encontrada = METODOS_PAGO.find(
+    (opcion) => opcion.toLowerCase() === valor.trim().toLowerCase()
+  )
+  return encontrada ?? METODOS_PAGO[0]
+}
+
+const normalizarEstadoCompra = (valor: string): EstadoCompra => {
+  const encontrado = ESTADOS_COMPRA.find(
+    (opcion) => opcion.toLowerCase() === valor.trim().toLowerCase()
+  )
+  return encontrado ?? ESTADOS_COMPRA[0]
+}
+
+const normalizarFechaTexto = (valor: unknown): string => {
+  if (!valor) return ''
+  if (typeof valor === 'string') return valor.trim()
+  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
+    const anio = valor.getFullYear()
+    const mes = String(valor.getMonth() + 1).padStart(2, '0')
+    const dia = String(valor.getDate()).padStart(2, '0')
+    return `${anio}-${mes}-${dia}`
+  }
+  return ''
 }
 
 const configurarHoja = (
@@ -190,12 +226,12 @@ const leerFilaCompra = (fila: ExcelJS.Row): Compra | null => {
     proveedor,
     tipo: normalizarTipoCompra(leerTextoCelda(fila.getCell(4).value)),
     monto: leerNumeroCelda(fila.getCell(5).value) ?? 0,
-    formaPago: leerTextoCelda(fila.getCell(6).value) || 'Transferencia',
+    formaPago: normalizarFormaPago(leerTextoCelda(fila.getCell(6).value)),
     detalle: leerTextoCelda(fila.getCell(7).value),
     fechaPedido: leerTextoCelda(fila.getCell(8).value),
     fechaEntrega: leerTextoCelda(fila.getCell(9).value),
     fechaPago: leerTextoCelda(fila.getCell(10).value),
-    estado: leerTextoCelda(fila.getCell(11).value) || 'Pendiente'
+    estado: normalizarEstadoCompra(leerTextoCelda(fila.getCell(11).value))
   }
 }
 
@@ -314,15 +350,4 @@ export const obtenerSiguienteNumeroOC = (compras: Compra[]): number => {
 
 export const inicializarArchivoExcel = async (): Promise<void> => {
   await abrirOCrearWorkbook()
-}
-const normalizarFechaTexto = (valor: unknown): string => {
-  if (!valor) return ''
-  if (typeof valor === 'string') return valor.trim()
-  if (valor instanceof Date && !Number.isNaN(valor.getTime())) {
-    const anio = valor.getFullYear()
-    const mes = String(valor.getMonth() + 1).padStart(2, '0')
-    const dia = String(valor.getDate()).padStart(2, '0')
-    return `${anio}-${mes}-${dia}`
-  }
-  return ''
 }

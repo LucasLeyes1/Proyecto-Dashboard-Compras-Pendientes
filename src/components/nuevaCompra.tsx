@@ -9,22 +9,16 @@ import {
   Stack,
   HStack
 } from '@chakra-ui/react'
+import type { Compra } from '../dominio/compra'
 import {
-  Compra,
-  TipoCompra,
+  ESTADOS_COMPRA,
   METODOS_PAGO,
-  TIPOS_PROVEEDOR
-} from '../dominio/compra'
+  TIPOS_RUBRO,
+  type EstadoCompra,
+  type MetodoPago,
+  type TipoCompra
+} from '../dominio/opciones'
 import MetodoPagoSelect from './metodoPagoSelect'
-
-const ESTADOS_OPCIONES = [
-  'Pendiente',
-  'Pedido',
-  'Pagado sin Entregar',
-  'Entregado sin Pagar',
-  'Finalizada',
-  'Cancelada'
-]
 
 interface FormularioCompraProps {
   siguienteNCompra: number
@@ -37,10 +31,8 @@ export default function FormularioCompra({
   onGuardar,
   onCerrar
 }: FormularioCompraProps) {
-  const [tipo, setTipo] = useState<TipoCompra>('Mercadería')
-  const [metodoPago, setMetodoPago] = useState<string>(
-    METODOS_PAGO[0] ?? 'Transferencia'
-  )
+  const [tipo, setTipo] = useState<TipoCompra>(TIPOS_RUBRO[0])
+  const [metodoPago, setMetodoPago] = useState<MetodoPago>(METODOS_PAGO[0])
 
   const [nCompra, setNCompra] = useState<string>(String(siguienteNCompra))
   const [proveedor, setProveedor] = useState<string>('')
@@ -49,7 +41,7 @@ export default function FormularioCompra({
   const [fechaPedido, setFechaPedido] = useState<string>('')
   const [fechaEntrega, setFechaEntrega] = useState<string>('')
   const [fechaPago, setFechaPago] = useState<string>('')
-  const [estado, setEstado] = useState<string>('Pendiente')
+  const [estado, setEstado] = useState<EstadoCompra>(ESTADOS_COMPRA[0])
   const [guardando, setGuardando] = useState<boolean>(false)
 
   const handleSubmit = async (e: React.FormEvent) => {
@@ -139,17 +131,17 @@ export default function FormularioCompra({
 
                 <Field.Root required>
                   <Field.Label>Tipo</Field.Label>
-                    <NativeSelect.Root>
-                      <NativeSelect.Field
-                        value={tipo}
-                        onChange={(e) => setTipo(e.target.value as TipoCompra)}
-                      >
-                        {TIPOS_PROVEEDOR.map((opcion) => (
-                          <option key={opcion} value={opcion}>
-                            {opcion}
-                          </option>
-                        ))}
-                      </NativeSelect.Field>
+                  <NativeSelect.Root>
+                    <NativeSelect.Field
+                      value={tipo}
+                      onChange={(e) => setTipo(e.target.value as TipoCompra)}
+                    >
+                      {TIPOS_RUBRO.map((opcion) => (
+                        <option key={opcion} value={opcion}>
+                          {opcion}
+                        </option>
+                      ))}
+                    </NativeSelect.Field>
                     <NativeSelect.Indicator />
                   </NativeSelect.Root>
                 </Field.Root>
@@ -197,9 +189,11 @@ export default function FormularioCompra({
                   <NativeSelect.Root>
                     <NativeSelect.Field
                       value={estado}
-                      onChange={(e) => setEstado(e.target.value)}
+                      onChange={(e) =>
+                        setEstado(e.target.value as EstadoCompra)
+                      }
                     >
-                      {ESTADOS_OPCIONES.map((opcion) => (
+                      {ESTADOS_COMPRA.map((opcion) => (
                         <option key={opcion} value={opcion}>
                           {opcion}
                         </option>

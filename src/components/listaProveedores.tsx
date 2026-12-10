@@ -1,6 +1,7 @@
 import { Box, Button, Flex, HStack, IconButton, Stack, Text } from '@chakra-ui/react'
 import type { Proveedor } from '../dominio/proveedores'
 import { abrirCarpetaProveedor } from '../services/carpetasService'
+import { TIPOS_RUBRO } from '../dominio/opciones'
 
 interface ListaProveedoresProps {
   proveedores: Proveedor[]

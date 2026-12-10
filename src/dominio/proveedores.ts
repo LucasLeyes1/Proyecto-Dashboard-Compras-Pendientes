@@ -1,21 +1,20 @@
-import type { TipoProveedor } from './compra'
-
-export type { TipoProveedor }
-
-
-export type CondicionCompra =
-  | 'Echeq'
-  | 'Transferencia'
-  | 'Efectivo'
-  | 'Efectivo/Transferencia'
-  | 'Efectivo/Echeq'
-
-export type TipoFlete = 'Propio' | 'Terciarizado' | 'Nuestro'
+import type { CondicionCompra, TipoFlete, TipoProveedor } from './opciones'
 
 export interface DireccionProveedor {
   calleAltura: string
   barrioZona: string
   provincia: string
+}
+
+export interface ContactoProveedor {
+  id: string
+  proveedorId: string
+  empresa: string
+  nombreApellido: string
+  areaCargo: string
+  telefono: string
+  celular: string
+  email: string
 }
 
 export interface Proveedor {
@@ -31,29 +30,3 @@ export interface Proveedor {
   direccion: DireccionProveedor
   contactosIds: string[]
 }
-
-export interface ContactoProveedor {
-  id: string
-  proveedorId: string
-  empresa: string
-  nombreApellido: string
-  areaCargo: string
-  telefono: string
-  celular: string
-  email: string
-}
-
-
-export const CONDICIONES_COMPRA: CondicionCompra[] = [
-  'Transferencia',
-  'Efectivo',
-  'Echeq',
-  'Efectivo/Transferencia',
-  'Efectivo/Echeq'
-]
-
-export const TIPOS_FLETE: TipoFlete[] = [
-  'Propio',
-  'Terciarizado',
-  'Nuestro'
-]

@@ -1,14 +1,14 @@
-import { NativeSelect } from '@chakra-ui/react';
-import { ESTADOS_OPCIONES } from '../dominio/estadoOpciones';
+import { NativeSelect } from '@chakra-ui/react'
+import { ESTADOS_COMPRA } from '../dominio/opciones'
 
 interface FiltroEstadoProps {
-  estadoSeleccionado: string;
-  onCambiarFiltro: (estado: string) => void;
+  estadoSeleccionado: string
+  onCambiarFiltro: (estado: string) => void
 }
 
 export default function FiltroEstado({
   estadoSeleccionado,
-  onCambiarFiltro,
+  onCambiarFiltro
 }: FiltroEstadoProps) {
   return (
     <NativeSelect.Root size="sm" width="200px">
@@ -17,7 +17,7 @@ export default function FiltroEstado({
         onChange={(e) => onCambiarFiltro(e.target.value)}
       >
         <option value="">Todos los estados</option>
-        {ESTADOS_OPCIONES.map((opcion) => (
+        {ESTADOS_COMPRA.map((opcion) => (
           <option key={opcion} value={opcion}>
             {opcion}
           </option>
@@ -25,5 +25,5 @@ export default function FiltroEstado({
       </NativeSelect.Field>
       <NativeSelect.Indicator />
     </NativeSelect.Root>
-  );
+  )
 }

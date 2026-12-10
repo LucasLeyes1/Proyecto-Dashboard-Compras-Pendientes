@@ -11,15 +11,15 @@ import {
   Stack,
   Text
 } from '@chakra-ui/react'
+import type { Proveedor } from '../dominio/proveedores'
 import {
   CONDICIONES_COMPRA,
   TIPOS_FLETE,
+  TIPOS_RUBRO,
   type CondicionCompra,
-  type Proveedor,
   type TipoFlete,
   type TipoProveedor
-} from '../dominio/proveedores'
-import { TIPOS_PROVEEDOR } from '../dominio/compra'
+} from '../dominio/opciones'
 
 interface FormularioProveedorProps {
   proveedorInicial?: Proveedor
@@ -43,7 +43,7 @@ export default function FormularioProveedor({
     proveedorInicial?.descripcion ?? ''
   )
   const [tipo, setTipo] = useState<TipoProveedor>(
-    proveedorInicial?.tipo ?? TIPOS_PROVEEDOR[0]
+    proveedorInicial?.tipo ?? TIPOS_RUBRO[0]
   )
   const [condicionHabitual, setCondicionHabitual] = useState<CondicionCompra>(
     proveedorInicial?.condicionHabitual ?? CONDICIONES_COMPRA[0]
@@ -166,7 +166,7 @@ export default function FormularioProveedor({
                           setTipo(e.target.value as TipoProveedor)
                         }
                       >
-                        {TIPOS_PROVEEDOR.map((opcion) => (
+                        {TIPOS_RUBRO.map((opcion) => (
                           <option key={opcion} value={opcion}>
                             {opcion}
                           </option>
