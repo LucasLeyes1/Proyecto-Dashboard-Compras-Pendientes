@@ -1,13 +1,13 @@
 import { isTauri } from '@tauri-apps/api/core'
 import { exists, readFile, writeFile } from '@tauri-apps/plugin-fs'
 import ExcelJS from 'exceljs'
-import type {
-  CondicionCompra,
-  ContactoProveedor,
-  Proveedor,
-  TipoFlete,
-  TipoProveedor
-} from '../dominio/proveedores'
+import {
+  TIPOS_FLETE,
+  type CondicionCompra,
+  type TipoFlete,
+  type TipoProveedor
+} from '../dominio/opciones'
+import type { ContactoProveedor, Proveedor } from '../dominio/proveedores'
 import { crearCarpetaProveedor } from './carpetasService'
 
 const RUTA_EXCEL_PROVEEDORES =
@@ -123,8 +123,13 @@ const normalizarCondicionCompra = (valor: string): CondicionCompra => {
 }
 
 const normalizarTipoFlete = (valor: string): TipoFlete => {
-  if (valor === 'Terciarizado' || valor === 'Nuestro') return valor
-  return 'Propio'
+  const limpio = valor.trim().toLowerCase()
+  const encontrado = TIPOS_FLETE.find(
+    (opcion) => opcion.toLowerCase() === limpio
+  )
+  if (encontrado) return encontrado
+  if (limpio === 'terciarizado') return 'Tercero'
+  return TIPOS_FLETE[0]
 }
 
 const admiteDiasEcheq = (condicion: CondicionCompra): boolean =>
