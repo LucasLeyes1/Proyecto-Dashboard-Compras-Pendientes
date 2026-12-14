@@ -6,10 +6,15 @@ import {
   Flex,
   Heading,
   HStack,
+  Input,
   Table
 } from '@chakra-ui/react'
 import { useCompras } from '../context/ComprasContext'
 import type { Compra } from '../dominio/compra'
+import {
+  exportarPagosAExcel,
+  type TipoExportacionPago
+} from '../services/exportarPagosExcel'
 import CompraRow from './compraRow'
 import FiltroEstado from './filtroEstado'
 import FormularioCompra from './nuevaCompra'
@@ -65,6 +70,7 @@ export default function TablaCompras() {
 
   const [mostrarFormulario, setMostrarFormulario] = useState<boolean>(false)
   const [filtroEstado, setFiltroEstado] = useState<string>('')
+  const [busquedaProveedor, setBusquedaProveedor] = useState<string>('')
 
   const handleSincronizar = async () => {
     try {
@@ -144,15 +150,39 @@ export default function TablaCompras() {
   }
 
   const comprasVigentes = compras.filter(esCompraVisibleEnTabla)
+  const terminoProveedor = busquedaProveedor.trim().toLowerCase()
 
-  const comprasFiltradas =
-    !filtroEstado || filtroEstado === 'Todos los estados'
-      ? comprasVigentes
-      : comprasVigentes.filter(
-          (c) =>
-            (c.estado || '').trim().toUpperCase() ===
-            filtroEstado.trim().toUpperCase()
+  const comprasFiltradas = comprasVigentes.filter((c) => {
+    const coincideEstado =
+      !filtroEstado ||
+      filtroEstado === 'Todos los estados' ||
+      (c.estado || '').trim().toUpperCase() ===
+        filtroEstado.trim().toUpperCase()
+
+    const coincideProveedor =
+      !terminoProveedor ||
+      (c.proveedor || '').toLowerCase().includes(terminoProveedor)
+
+    return coincideEstado && coincideProveedor
+  })
+
+  const handleExportar = async (tipo: TipoExportacionPago) => {
+    try {
+      const comprasSinFinalizadas = comprasFiltradas.filter(
+        (c) => (c.estado || '').trim().toUpperCase() !== 'FINALIZADA'
+      )
+
+      const cantidad = await exportarPagosAExcel(comprasSinFinalizadas, tipo)
+      if (cantidad === 0) {
+        alert(
+          'No hay comprobantes sin finalizar que coincidan con ese método de pago en la vista actual.'
         )
+      }
+    } catch (error) {
+      console.error('Error al exportar Excel:', error)
+      alert(`No se pudo generar el Excel: ${String(error)}`)
+    }
+  }
 
   return (
     <Container maxW="full" px={3} py={2}>
@@ -164,10 +194,10 @@ export default function TablaCompras() {
         justifyContent="space-between"
         mb={4}
         alignItems="center"
-        gap={4}
+        gap={3}
         flexWrap="wrap"
       >
-        <HStack gap={4}>
+        <HStack gap={3} flexWrap="wrap" flex="1" minW="320px">
           <Button colorPalette="blue" onClick={() => setMostrarFormulario(true)}>
             Agregar Compra
           </Button>
@@ -176,16 +206,70 @@ export default function TablaCompras() {
             estadoSeleccionado={filtroEstado}
             onCambiarFiltro={setFiltroEstado}
           />
+
+          <Box position="relative" flex="1" minW="200px" maxW="300px">
+            <Input
+              bg="white"
+              size="md"
+              pr={busquedaProveedor ? '32px' : undefined}
+              placeholder="Buscar proveedor..."
+              value={busquedaProveedor}
+              onChange={(e) => setBusquedaProveedor(e.target.value)}
+            />
+            {busquedaProveedor && (
+              <Button
+                aria-label="Limpiar búsqueda"
+                size="xs"
+                variant="ghost"
+                position="absolute"
+                right="4px"
+                top="50%"
+                transform="translateY(-50%)"
+                onClick={() => setBusquedaProveedor('')}
+              >
+                ✕
+              </Button>
+            )}
+          </Box>
         </HStack>
 
-        <Button
-          variant={sincronizado ? 'outline' : 'solid'}
-          colorPalette={sincronizado ? 'gray' : 'blue'}
-          loading={cargando}
-          onClick={handleSincronizar}
-        >
-          {sincronizado ? 'Sincronizar Excel' : 'Cargar datos de Excel'}
-        </Button>
+        <HStack gap={2} flexWrap="wrap">
+          <Button
+            size="sm"
+            variant="outline"
+            colorPalette="teal"
+            onClick={() => handleExportar('echeq')}
+          >
+            Exportar Echeq
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            colorPalette="purple"
+            onClick={() => handleExportar('transferencia')}
+          >
+            Exportar Transferencia
+          </Button>
+
+          <Button
+            size="sm"
+            variant="outline"
+            colorPalette="green"
+            onClick={() => handleExportar('efectivo')}
+          >
+            Exportar Efectivo
+          </Button>
+
+          <Button
+            variant={sincronizado ? 'outline' : 'solid'}
+            colorPalette={sincronizado ? 'gray' : 'blue'}
+            loading={cargando}
+            onClick={handleSincronizar}
+          >
+            {sincronizado ? 'Sincronizar Excel' : 'Cargar datos de Excel'}
+          </Button>
+        </HStack>
       </Flex>
 
       <Box bg="white" shadow="sm" rounded="md" overflow="hidden" borderWidth="1px">
