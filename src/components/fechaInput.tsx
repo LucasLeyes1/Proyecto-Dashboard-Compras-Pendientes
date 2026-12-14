@@ -1,5 +1,5 @@
-import { useState } from 'react'
-import { Input } from '@chakra-ui/react'
+import { useRef, useState } from 'react'
+import { Box, Input } from '@chakra-ui/react'
 
 interface FechaInputProps {
   fechaInicial: string
@@ -31,6 +31,13 @@ const formatearFechaParaInput = (
   return ''
 }
 
+const formatearFechaVisual = (fechaIso: string): string => {
+  if (!fechaIso) return '-'
+  const [anio, mes, dia] = fechaIso.slice(0, 10).split('-')
+  if (!anio || !mes || !dia) return '-'
+  return `${dia}/${mes}/${anio}`
+}
+
 export default function FechaInput({
   fechaInicial,
   onCambiarFecha,
@@ -39,6 +46,16 @@ export default function FechaInput({
   const [fecha, setFecha] = useState<string>(
     formatearFechaParaInput(fechaInicial)
   )
+  const [editando, setEditando] = useState<boolean>(false)
+  const pickerAbiertoRef = useRef<boolean>(false)
+
+  const estaEditando = editando && !disabled
+
+  const iniciarEdicion = () => {
+    if (disabled) return
+    pickerAbiertoRef.current = false
+    setEditando(true)
+  }
 
   const handleChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     if (disabled) return
@@ -47,29 +64,69 @@ export default function FechaInput({
     onCambiarFecha?.(nuevoValor)
   }
 
+  if (estaEditando) {
+    return (
+      <Input
+        ref={(el) => {
+          if (el && !pickerAbiertoRef.current) {
+            pickerAbiertoRef.current = true
+            try {
+              el.showPicker?.()
+            } catch {
+              // Si el navegador bloquea la apertura automática, queda enfocado para escribir
+            }
+          }
+        }}
+        autoFocus
+        type="date"
+        size="xs"
+        width="80px"
+        px={1}
+        fontSize="xs"
+        textAlign="center"
+        value={fecha}
+        onChange={handleChange}
+        onBlur={() => setEditando(false)}
+        onKeyDown={(e) => {
+          if (e.key === 'Enter' || e.key === 'Escape') {
+            setEditando(false)
+          }
+        }}
+        onClick={(e) => e.currentTarget.showPicker?.()}
+        css={{
+          '&::-webkit-calendar-picker-indicator': {
+            display: 'none',
+            WebkitAppearance: 'none'
+          }
+        }}
+      />
+    )
+  }
+
   return (
-    <Input
-      type="date"
-      size="xs"
-      width="90px"
+    <Box
+      w="80px"
+      h="24px"
       px={1}
+      display="flex"
+      alignItems="center"
+      justifyContent="center"
       fontSize="xs"
-      textAlign="center"
-      disabled={disabled}
+      rounded="sm"
+      userSelect="none"
+      color={disabled || !fecha ? 'gray.400' : 'gray.800'}
       cursor={disabled ? 'not-allowed' : 'pointer'}
-      value={fecha}
-      onChange={handleChange}
-      onClick={(e) => {
-        if (!disabled) {
-          e.currentTarget.showPicker?.()
-        }
-      }}
-      css={{
-        '&::-webkit-calendar-picker-indicator': {
-          display: 'none',
-          WebkitAppearance: 'none'
-        }
-      }}
-    />
+      _hover={disabled ? undefined : { bg: 'gray.100' }}
+      title={
+        disabled
+          ? 'No aplica para este método de pago'
+          : fecha
+            ? 'Clic para cambiar fecha'
+            : 'Clic para cargar fecha'
+      }
+      onClick={iniciarEdicion}
+    >
+      {formatearFechaVisual(fecha)}
+    </Box>
   )
 }
