@@ -28,8 +28,7 @@ export interface Compra {
   estado: EstadoCompra
 }
 
-const RUTA_ARCHIVO_EXCEL =
-  '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\dashboard-compras.xlsx'
+const RUTA_ARCHIVO_EXCEL = '\\\\172.31.50.17\\compras\\dashboard-compras.xlsx'
 
 const HOJA_COMPRAS = 'Compras'
 const HOJA_PENDIENTES = 'Pendientes'

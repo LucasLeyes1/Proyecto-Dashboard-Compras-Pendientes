@@ -11,7 +11,7 @@ import type { ContactoProveedor, Proveedor } from '../dominio/proveedores'
 import { crearCarpetaProveedor } from './carpetasService'
 
 const RUTA_EXCEL_PROVEEDORES =
-  '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\proveedores.xlsx'
+  '\\\\172.31.50.17\\comercial\\PROVEDORES\\proveedores.xlsx'
 
 const HOJA_PROVEEDORES = 'Proveedores'
 const HOJA_CONTACTOS = 'Contactos'

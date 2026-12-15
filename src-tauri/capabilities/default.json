@@ -10,47 +10,49 @@
     {
       "identifier": "fs:allow-exists",
       "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\*" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMPRAS/**" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\*" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMERCIAL/PROVEDORES/**" }
+        { "path": "\\\\172.31.50.17\\compras" },
+        { "path": "\\\\172.31.50.17\\compras\\*" },
+        { "path": "\\\\172.31.50.17\\compras\\**" },
+        { "path": "//172.31.50.17/compras/**" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\*" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\**" },
+        { "path": "//172.31.50.17/comercial/PROVEDORES/**" }
       ]
     },
     {
       "identifier": "fs:allow-mkdir",
       "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMPRAS/**" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMERCIAL/PROVEDORES/**" }
+        { "path": "\\\\172.31.50.17\\compras" },
+        { "path": "\\\\172.31.50.17\\compras\\*" },
+        { "path": "\\\\172.31.50.17\\compras\\**" },
+        { "path": "//172.31.50.17/compras/**" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\*" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\**" },
+        { "path": "//172.31.50.17/comercial/PROVEDORES/**" }
       ]
     },
     {
       "identifier": "fs:allow-read-file",
       "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\*" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMPRAS/**" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\*" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMERCIAL/PROVEDORES/**" }
+        { "path": "\\\\172.31.50.17\\compras\\*" },
+        { "path": "\\\\172.31.50.17\\compras\\**" },
+        { "path": "//172.31.50.17/compras/**" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\*" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\**" },
+        { "path": "//172.31.50.17/comercial/PROVEDORES/**" }
       ]
     },
     {
       "identifier": "fs:allow-write-file",
       "allow": [
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\*" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMPRAS/**" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\*" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" },
-        { "path": "//172.31.50.17/ElPortugues/EMPRESAS/COMERCIAL/PROVEDORES/**" },
+        { "path": "\\\\172.31.50.17\\compras\\*" },
+        { "path": "\\\\172.31.50.17\\compras\\**" },
+        { "path": "//172.31.50.17/compras/**" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\*" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\**" },
+        { "path": "//172.31.50.17/comercial/PROVEDORES/**" },
         { "path": "$TEMP\\*" },
         { "path": "$TEMP\\**" }
       ]
@@ -60,8 +62,10 @@
       "allow": [
         { "path": "$TEMP\\*" },
         { "path": "$TEMP\\**" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\**" },
-        { "path": "\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES\\**" }
+        { "path": "\\\\172.31.50.17\\compras\\*" },
+        { "path": "\\\\172.31.50.17\\compras\\**" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\*" },
+        { "path": "\\\\172.31.50.17\\comercial\\PROVEDORES\\**" }
       ]
     }
   ]

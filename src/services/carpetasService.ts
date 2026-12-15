@@ -2,10 +2,9 @@ import { isTauri } from '@tauri-apps/api/core'
 import { exists, mkdir } from '@tauri-apps/plugin-fs'
 import { openPath } from '@tauri-apps/plugin-opener'
 
-const RUTA_BASE_COMPRAS = '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMPRAS\\COMPRAS'
+const RUTA_BASE_COMPRAS = '\\\\172.31.50.17\\compras'
 
-const RUTA_BASE_PROVEEDORES =
-  '\\\\172.31.50.17\\ElPortugues\\EMPRESAS\\COMERCIAL\\PROVEDORES'
+const RUTA_BASE_PROVEEDORES = '\\\\172.31.50.17\\comercial\\PROVEDORES'
 
 const sanitizarNombreCarpeta = (nombre: string): string =>
   nombre
